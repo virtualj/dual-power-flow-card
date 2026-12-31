@@ -249,6 +249,7 @@
     "ecoflow_ac_plugged": "Sensore Presenza Rete 230V su Ingresso AC EcoFlow",
     "contactor_prese_switch": "Switch Contattore Prese (Shelly 2PM)",
     "contactor_luci_switch": "Switch Contattore Luci (opzionale, default Uscita AC EcoFlow)",
+    "aux_vehicle_name": "Sensore aggiuntivo sotto Wallbox (es. Nome Auto)",
     "disable_animations": "Disable Flow Animations"
   }
 }

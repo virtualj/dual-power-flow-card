@@ -39,25 +39,30 @@ const renderContactor = (
 	isBypass: boolean,
 	ncColor: string,
 	noColor: string,
+	titleAbove: string,
 	popupEntity: string | undefined,
 ) => {
-	// Box: width=46, height=34; upper (Rete) at y+9, lower (EcoFlow) at y+25, Common right at y+17
+	// Box: width=44, height=32; upper (Rete) at y+8, lower (EcoFlow) at y+24, Common right at y+16
 	const activeColor = onEcoflow ? noColor : ncColor;
-	const ncY = y + 9;
-	const noY = y + 25;
-	const comY = y + 17;
-	const termLeftX = x + 10;
-	const comRightX = x + 37;
+	const ncY = y + 8;
+	const noY = y + 24;
+	const comY = y + 16;
+	const termLeftX = x + 9;
+	const comRightX = x + 35;
 	const bladeTargetY = onEcoflow ? noY : ncY;
 	const stateLabel = onEcoflow ? (isBypass ? 'BYPASS' : 'ECOFLOW') : 'RETE';
 
 	const content = svg`
 		<g id="${id}" style="cursor: ${popupEntity ? 'pointer' : 'default'};">
+			<!-- Contactor label above box -->
+			<text x="${x + 22}" y="${y - 7}" style="font-size: 8px; font-weight: 600;" fill="${activeColor}">
+				${titleAbove}
+			</text>
 			<rect
 				x="${x}"
 				y="${y}"
-				width="46"
-				height="34"
+				width="44"
+				height="32"
 				rx="6"
 				ry="6"
 				fill="rgba(127, 127, 127, 0.08)"
@@ -68,7 +73,7 @@ const renderContactor = (
 			<!-- Internal terminal stubs -->
 			<line x1="${x}" y1="${ncY}" x2="${termLeftX}" y2="${ncY}" stroke="${ncColor}" stroke-width="1.5" />
 			<line x1="${x}" y1="${noY}" x2="${termLeftX}" y2="${noY}" stroke="${noColor}" stroke-width="1.5" />
-			<line x1="${comRightX}" y1="${comY}" x2="${x + 46}" y2="${comY}" stroke="${activeColor}" stroke-width="1.5" />
+			<line x1="${comRightX}" y1="${comY}" x2="${x + 44}" y2="${comY}" stroke="${activeColor}" stroke-width="1.5" />
 
 			<!-- Moving contactor blade -->
 			<line
@@ -82,12 +87,12 @@ const renderContactor = (
 			/>
 
 			<!-- Contact points -->
-			<circle cx="${termLeftX}" cy="${ncY}" r="2.5" fill="${onEcoflow ? 'none' : ncColor}" stroke="${ncColor}" stroke-width="1.2" />
-			<circle cx="${termLeftX}" cy="${noY}" r="2.5" fill="${onEcoflow ? noColor : 'none'}" stroke="${noColor}" stroke-width="1.2" />
-			<circle cx="${comRightX}" cy="${comY}" r="2.5" fill="${activeColor}" />
+			<circle cx="${termLeftX}" cy="${ncY}" r="2.4" fill="${onEcoflow ? 'none' : ncColor}" stroke="${ncColor}" stroke-width="1.2" />
+			<circle cx="${termLeftX}" cy="${noY}" r="2.4" fill="${onEcoflow ? noColor : 'none'}" stroke="${noColor}" stroke-width="1.2" />
+			<circle cx="${comRightX}" cy="${comY}" r="2.4" fill="${activeColor}" />
 
-			<!-- Contactor state caption only (BYPASS / RETE / ECOFLOW) -->
-			<text x="${x + 23}" y="${y + 43}" style="font-size: 7.5px; font-weight: 600;" fill="${activeColor}">
+			<!-- Contactor mode caption below box (BYPASS / RETE / ECOFLOW) -->
+			<text x="${x + 22}" y="${y + 40}" style="font-size: 7.5px; font-weight: 600;" fill="${activeColor}">
 				${stateLabel}
 			</text>
 		</g>
@@ -655,6 +660,16 @@ export const dualCard = (
 								? auxDynamicColour
 								: auxOffColour,
 							config.load.aux_name || 'Wallbox',
+						)}
+						${createTextWithPopup(
+							'dual_aux_vehicle_name',
+							486,
+							163,
+							Boolean(showAux && data.auxVehicleName),
+							'st3',
+							auxDynamicColour,
+							data.auxVehicleName || '',
+							(e) => Utils.handlePopup(e, config.entities.aux_vehicle_name),
 						)}
 					</g>
 
@@ -1584,14 +1599,14 @@ export const dualCard = (
 					</g>
 
 					<!-- ========================================================= -->
-					<!-- 6. DUAL CONTACTORS -> CASA TOTAL -> PRESE & LUCI          -->
+					<!-- 6. DUAL CONTACTORS -> PRESE/LUCI -> CASA TOTAL            -->
 					<!-- ========================================================= -->
 					<g id="DualCasaAndContactors">
 						<!-- ENEL CASA FEEDER (Main Bus Bottom -> Upper terminals of Prese & Luci contactors) -->
 						<svg id="enelCasa-flow">
 							${renderPath(
 								'enel-nc-prese-path',
-								'M 284 142 L 284 217 L 304 217',
+								'M 282 142 L 282 212 L 298 212',
 								true,
 								!preseOnEf && preseWatts > loadThreshold
 									? busSupplyCol
@@ -1610,7 +1625,7 @@ export const dualCard = (
 							)}
 							${renderPath(
 								'enel-nc-luci-path',
-								'M 284 142 L 284 242 A 5 5 0 0 1 284 252 L 284 285 L 304 285',
+								'M 282 142 L 282 242 A 5 5 0 0 1 282 252 L 282 290 L 298 290',
 								true,
 								!luciOnEf && luciWatts > loadThreshold
 									? busSupplyCol
@@ -1633,7 +1648,7 @@ export const dualCard = (
 						<svg id="efAcOut-flow">
 							${renderPath(
 								'ef-no-prese-path',
-								'M 228 247 L 292 247 L 292 233 L 304 233',
+								'M 228 247 L 290 247 L 290 228 L 298 228',
 								true,
 								preseOnEf && preseWatts > loadThreshold
 									? efOutSourceCol
@@ -1654,7 +1669,7 @@ export const dualCard = (
 							)}
 							${renderPath(
 								'ef-no-luci-path',
-								'M 228 247 L 292 247 L 292 301 L 304 301',
+								'M 228 247 L 290 247 L 290 306 L 298 306',
 								true,
 								luciOnEf && luciWatts > loadThreshold
 									? efOutSourceCol
@@ -1675,35 +1690,65 @@ export const dualCard = (
 							)}
 						</svg>
 
-						<!-- CONTATTORE PRESE (upper) -->
+						<!-- CONTATTORE PRESE (label above, mode below) -->
 						${renderContactor(
 							'contactor-prese',
-							304,
-							208,
+							298,
+							204,
 							preseOnEf,
 							isBypass,
 							busSupplyCol,
 							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
+							config.load.load1_name || 'Prese',
 							preseSwitchEntity,
 						)}
 
-						<!-- CONTATTORE LUCI (lower) -->
-						${renderContactor(
-							'contactor-luci',
-							304,
-							276,
-							luciOnEf,
-							isBypass,
-							busSupplyCol,
-							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
-							luciSwitchEntity,
+						<!-- Prese output -> Power Box -> Merge into Casa -->
+						<line
+							x1="342"
+							y1="220"
+							x2="354"
+							y2="220"
+							stroke="${preseActiveCol}"
+							stroke-width="${data.preseLineWidth || minLineWidth}"
+						/>
+						<rect
+							x="354"
+							y="206"
+							width="56"
+							height="28"
+							rx="4.5"
+							ry="4.5"
+							fill="none"
+							stroke="${preseActiveCol}"
+							pointer-events="all"
+						/>
+						${createTextWithPopup(
+							'dual_prese_power',
+							382,
+							220,
+							true,
+							powerFontClass,
+							preseActiveCol,
+							formatPower(preseWatts, loadAuto, decimalPlaces),
+							(e) => Utils.handlePopup(e, config.entities.essential_load1),
 						)}
-
-						<!-- Contactor outputs merging into Casa Total Box -->
+						${renderIcon(
+							config.entities.essential_load1,
+							config.load.load1_icon && config.load.load1_icon !== 'default'
+								? config.load.load1_icon
+								: 'mdi:power-socket-it',
+							'dual-prese-icon',
+							370,
+							178,
+							26,
+							26,
+							true,
+						)}
 						<svg id="prese-flow">
 							${renderPath(
 								'prese-out-line',
-								'M 350 225 L 364 225 L 364 259 L 382 259',
+								'M 410 220 L 424 220 L 424 260 L 438 260',
 								true,
 								preseActiveCol,
 								data.preseLineWidth || minLineWidth,
@@ -1717,10 +1762,80 @@ export const dualCard = (
 								'#prese-out-line',
 							)}
 						</svg>
+
+						<!-- CONTATTORE LUCI (label above, mode below) -->
+						${renderContactor(
+							'contactor-luci',
+							298,
+							282,
+							luciOnEf,
+							isBypass,
+							busSupplyCol,
+							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
+							config.load.load2_name || 'Luci',
+							luciSwitchEntity,
+						)}
+
+						<!-- Luci output -> Power Box -> Merge into Casa -->
+						<line
+							x1="342"
+							y1="298"
+							x2="354"
+							y2="298"
+							stroke="${luciActiveCol}"
+							stroke-width="${data.luciLineWidth || minLineWidth}"
+						/>
+						<rect
+							x="354"
+							y="284"
+							width="56"
+							height="28"
+							rx="4.5"
+							ry="4.5"
+							fill="none"
+							stroke="${luciActiveCol}"
+							pointer-events="all"
+						/>
+						${createTextWithPopup(
+							'dual_luci_power',
+							382,
+							298,
+							true,
+							powerFontClass,
+							luciActiveCol,
+							formatPower(luciWatts, loadAuto, decimalPlaces),
+							(e) => Utils.handlePopup(e, config.entities.essential_load2),
+						)}
+						${renderIcon(
+							config.entities.essential_load2,
+							config.load.load2_icon && config.load.load2_icon !== 'default'
+								? config.load.load2_icon
+								: 'mdi:home-lightbulb',
+							'dual-luci-icon',
+							370,
+							315,
+							26,
+							26,
+							true,
+						)}
+						${createTextWithPopup(
+							'dual_luci_extra',
+							404,
+							329,
+							Boolean(
+								config.entities?.essential_load2_extra &&
+									data.stateEssentialLoad2Extra.isValid(),
+							),
+							'st3 st8',
+							luciActiveCol,
+							`(${data.stateEssentialLoad2Extra.state})`,
+							(e) =>
+								Utils.handlePopup(e, config.entities.essential_load2_extra),
+						)}
 						<svg id="luci-flow">
 							${renderPath(
 								'luci-out-line',
-								'M 350 293 L 364 293 L 364 259 L 382 259',
+								'M 410 298 L 424 298 L 424 260 L 438 260',
 								true,
 								luciActiveCol,
 								data.luciLineWidth || minLineWidth,
@@ -1735,30 +1850,30 @@ export const dualCard = (
 							)}
 						</svg>
 
-						<!-- CASA TOTAL BOX & DAILY LOAD (ORIGINAL STYLE, BOTTOM-RIGHT) -->
+						<!-- CASA TOTAL NODE (REJOINS PRESE + LUCI) -->
 						${createTextWithPopup(
 							'dual_casa_daily_val',
-							382,
+							474,
 							226,
 							showDailyLoad && data.stateDayLoadEnergy.isValid(),
-							'st10 left-align',
+							'st10',
 							loadColour,
 							data.stateDayLoadEnergy.toPowerString(true, decimalPlacesEnergy),
 							(e) => Utils.handlePopup(e, config.entities.day_load_energy_84),
 						)}
 						${renderText(
 							'dual_casa_daily_lbl',
-							382,
+							474,
 							238,
 							showDailyLoad,
-							'st3 left-align',
+							'st3',
 							loadColour,
 							config.load.label_daily_load || localize('common.daily_load'),
 						)}
 						<rect
-							x="382"
-							y="245"
-							width="66"
+							x="438"
+							y="246"
+							width="72"
 							height="28"
 							rx="4.5"
 							ry="4.5"
@@ -1768,8 +1883,8 @@ export const dualCard = (
 						/>
 						${createTextWithPopup(
 							'dual_casa_power',
-							415,
-							259,
+							474,
+							260,
 							true,
 							powerFontClass,
 							loadColour,
@@ -1777,19 +1892,19 @@ export const dualCard = (
 							(e) => Utils.handlePopup(e, config.entities.essential_power),
 						)}
 						<line
-							x1="448"
-							y1="259"
-							x2="458"
-							y2="259"
+							x1="474"
+							y1="274"
+							x2="474"
+							y2="285"
 							stroke="${essentialPower > loadThreshold ? data.flowColour || loadColour : idleGrey}"
 							stroke-width="1.8"
 						/>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
-							x="458"
-							y="233"
-							width="52"
-							height="52"
+							x="449"
+							y="281"
+							width="50"
+							height="50"
 							viewBox="0 0 24 24"
 						>
 							<path
@@ -1799,148 +1914,12 @@ export const dualCard = (
 						</svg>
 						${renderText(
 							'dual_casa_name',
-							484,
-							291,
+							474,
+							337,
 							true,
 							'st3 st8',
 							loadColour,
 							config.load.essential_name || 'Casa',
-						)}
-
-						<!-- Split below Casa into Prese & Luci (matching original Sunsynk card) -->
-						<line
-							x1="446"
-							y1="299"
-							x2="446"
-							y2="313"
-							stroke="${loadColour}"
-							stroke-width="1.2"
-						/>
-						<line
-							x1="412"
-							y1="313"
-							x2="480"
-							y2="313"
-							stroke="${loadColour}"
-							stroke-width="1.2"
-						/>
-						<line
-							x1="412"
-							y1="313"
-							x2="412"
-							y2="321"
-							stroke="${preseActiveCol}"
-							stroke-width="1.2"
-						/>
-						<line
-							x1="480"
-							y1="313"
-							x2="480"
-							y2="321"
-							stroke="${luciActiveCol}"
-							stroke-width="1.2"
-						/>
-
-						<!-- PRESE BOX + ICON + LABEL -->
-						<rect
-							x="380"
-							y="321"
-							width="64"
-							height="27"
-							rx="4.5"
-							ry="4.5"
-							fill="none"
-							stroke="${preseActiveCol}"
-							pointer-events="all"
-						/>
-						${createTextWithPopup(
-							'dual_prese_power',
-							412,
-							334.5,
-							true,
-							powerFontClass,
-							preseActiveCol,
-							formatPower(preseWatts, loadAuto, decimalPlaces),
-							(e) => Utils.handlePopup(e, config.entities.essential_load1),
-						)}
-						${renderIcon(
-							config.entities.essential_load1,
-							config.load.load1_icon && config.load.load1_icon !== 'default'
-								? config.load.load1_icon
-								: 'mdi:power-socket-it',
-							'dual-prese-icon',
-							399,
-							353,
-							28,
-							28,
-							true,
-						)}
-						${renderText(
-							'dual_prese_lbl',
-							412,
-							388,
-							true,
-							'st3 st8',
-							preseActiveCol,
-							config.load.load1_name || 'Prese',
-						)}
-
-						<!-- LUCI BOX + ICON + LABEL -->
-						<rect
-							x="448"
-							y="321"
-							width="64"
-							height="27"
-							rx="4.5"
-							ry="4.5"
-							fill="none"
-							stroke="${luciActiveCol}"
-							pointer-events="all"
-						/>
-						${createTextWithPopup(
-							'dual_luci_power',
-							480,
-							334.5,
-							true,
-							powerFontClass,
-							luciActiveCol,
-							formatPower(luciWatts, loadAuto, decimalPlaces),
-							(e) => Utils.handlePopup(e, config.entities.essential_load2),
-						)}
-						${renderIcon(
-							config.entities.essential_load2,
-							config.load.load2_icon && config.load.load2_icon !== 'default'
-								? config.load.load2_icon
-								: 'mdi:home-lightbulb',
-							'dual-luci-icon',
-							467,
-							353,
-							28,
-							28,
-							true,
-						)}
-						${renderText(
-							'dual_luci_lbl',
-							480,
-							388,
-							true,
-							'st3 st8',
-							luciActiveCol,
-							config.load.load2_name || 'Luci',
-						)}
-						${createTextWithPopup(
-							'dual_luci_extra',
-							480,
-							400,
-							Boolean(
-								config.entities?.essential_load2_extra &&
-									data.stateEssentialLoad2Extra.isValid(),
-							),
-							'st3 st8',
-							luciActiveCol,
-							`(${data.stateEssentialLoad2Extra.state})`,
-							(e) =>
-								Utils.handlePopup(e, config.entities.essential_load2_extra),
 						)}
 					</g>
 				</svg>

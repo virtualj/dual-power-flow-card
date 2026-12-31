@@ -243,6 +243,7 @@
     "ecoflow_ac_plugged": "Inverter 2 AC Input Plugged / 230V Present Sensor",
     "contactor_prese_switch": "Sockets Contactor Switch (Shelly 2PM)",
     "contactor_luci_switch": "Lights Contactor Switch (optional, defaults to AC Output Switch)",
+    "aux_vehicle_name": "Extra sensor below Aux/Wallbox (e.g. Car Name)",
     "disable_animations": "Disable Flow Animations"
   }
 }

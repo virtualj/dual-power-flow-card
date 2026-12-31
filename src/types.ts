@@ -390,6 +390,7 @@ export interface CardConfigEntities {
 	ecoflow_ac_plugged?: string;
 	contactor_prese_switch?: string;
 	contactor_luci_switch?: string;
+	aux_vehicle_name?: string;
 }
 
 export interface InverterSettings {
@@ -667,4 +668,5 @@ export interface DataDto {
 	ecoflowPvLineWidth?: number;
 	busVoltage?: number;
 	busVoltageEntity?: string;
+	auxVehicleName?: string;
 }

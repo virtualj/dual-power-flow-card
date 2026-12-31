@@ -609,6 +609,9 @@ export class SunsynkPowerFlowCard extends LitElement {
 		const stateLoadPowerL3 = this.getEntity('entities.load_power_L3');
 		const stateAuxLoad1Extra = this.getEntity('entities.aux_load1_extra');
 		const stateAuxLoad2Extra = this.getEntity('entities.aux_load2_extra');
+		const stateAuxVehicleName = this.getEntity('entities.aux_vehicle_name', {
+			state: '',
+		});
 
 		//Grid
 		const stateGridCTPower = this.getEntity('entities.grid_ct_power_172');
@@ -2136,6 +2139,13 @@ export class SunsynkPowerFlowCard extends LitElement {
 				: gridVoltage && gridVoltage > 50
 					? gridVoltage
 					: inverterVoltage;
+		const auxVehicleName =
+			config.entities?.aux_vehicle_name &&
+			stateAuxVehicleName.isValid() &&
+			stateAuxVehicleName.state !== 'unavailable'
+				? stateAuxVehicleName.state
+				: '';
+
 		const busVoltageEntity =
 			inverterVoltage > 50
 				? config.entities.inverter_voltage_154
@@ -3021,6 +3031,7 @@ export class SunsynkPowerFlowCard extends LitElement {
 			ecoflowPvLineWidth,
 			busVoltage,
 			busVoltageEntity,
+			auxVehicleName,
 		};
 
 		let template: TemplateResult | null = null;

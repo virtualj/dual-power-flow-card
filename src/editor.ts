@@ -1883,6 +1883,7 @@ export class SunSynkCardEditor
 												},
 											},
 											{ name: 'aux_load1_extra', selector: { entity: {} } },
+											{ name: 'aux_vehicle_name', selector: { entity: {} } },
 											{ name: 'aux_load2_extra', selector: { entity: {} } },
 											{
 												name: 'aux_connected_status',
