@@ -1,84 +1,131 @@
-# Sunsynk Power Flow Card
+# ⚡ Dual Power Flow Card (`custom:dual-power-flow-card`)
 
-An animated Home Assistant card to emulate the power flow that's shown on the Sunsynk Inverter screen. You can use this to display data from many inverters e.g. Sunsynk, Deye, Solis, Lux, FoxESS, Goodwe, Huawei etc as long as you have the required sensor data. See the [wiki](https://github.com/slipx06/sunsynk-power-flow-card/wiki) for integration methods and examples.
+Fork personalizzato di [`slipx06/sunsynk-power-flow-card`](https://github.com/slipx06/sunsynk-power-flow-card) progettato per impianti domestici **Dual-Inverter** con **accumulo ibrido Off-Grid / Bypass AC** e **commutazione tramite contattori NC/NO**.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=slipx06&repository=sunsynk-power-flow-card&category=plugin)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/slipx06/sunsynk-power-flow-card?style=for-the-badge)
-[![Community Forum](https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge)](https://community.home-assistant.io/t/sunsynk-deye-inverter-power-flow-card/562933/1)
-<a href="https://www.buymeacoffee.com/slipx" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="28" width="120"></a>
+## Caratteristiche principali
 
-## Documentation
+- **2 Inverter separati e fedeli allo schema unifilare**:
+  1. **Inverter 1 (On-Grid, es. SolarEdge)** con la propria stringa FV (`pv1_power_186`), corrente, temperatura dissipatore e stato, attestato direttamente sul **Bus AC Principale** insieme a **Rete Enel** e **Wallbox**.
+  2. **Inverter 2 (Ibrido / Off-Grid / UPS, es. EcoFlow Delta Pro 3)** con i propri **2 MPPT DC dedicati** (`pv2_power_187` HV + `pv3_power_188` LV) e collegamento diretto alla **Batteria**.
+- **Gestione Ingresso AC (`AC IN`), Ricarica AC e Modalità Bypass (EPS)**:
+  - Monitoraggio presenza rete `230V` sulla presa di ingresso AC (`ecoflow_ac_plugged`).
+  - Separazione automatica tra **potenza di ricarica AC batteria** (`ecoflow_ac_charge_power`) e **potenza passante in Bypass** (`max(0, ecoflow_ac_in_power - ecoflow_ac_charge_power)`), con ponte grafico animato interno all'unità EcoFlow quando il Bypass è attivo.
+  - Rilevamento automatico dello stato operativo: `Standby`, `Carica FV`, `Carica AC`, `Off-Grid`, `Bypass`, `Bypass + Carica`, `Ibrido (Byp+Batt)`, `UPS Blackout`.
+  - Calcolo corretto di **Autosufficienza** e **Autoconsumo** senza doppio conteggio della potenza di ricarica AC.
+- **2 Contattori NC/NO animati indipendenti**:
+  - **Contattore Prese** (normalmente chiuso `NC` su Rete Enel, commutato su `NO` EcoFlow tramite Shelly 2PM `contactor_prese_switch` quando `AC OUT` è attiva).
+  - **Contattore Luci** (normalmente chiuso `NC` su Rete Enel, eccitato direttamente dall'uscita `AC OUT` EcoFlow `ecoflow_ac_out_switch`, o da uno switch dedicato `contactor_luci_switch`).
+  - Supporto completo anche agli stati misti (es. **Luci sotto EcoFlow** e **Prese sotto Enel**).
+- **Coesistenza con la card originale**: registrata come `custom:dual-power-flow-card` (`dual-power-flow-card.js`), installabile via HACS in parallelo a `sunsynk-power-flow-card`.
 
-Refer to [https://slipx06.github.io/sunsynk-power-flow-card/index.html](https://slipx06.github.io/sunsynk-power-flow-card/index.html)
+## Installazione via HACS
 
-## Features
+1. Apri **HACS → Frontend → Menu (⋮) → Repository personalizzati**.
+2. Aggiungi `https://github.com/virtualj/dual-power-flow-card` con categoria **Dashboard** (`Plugin`).
+3. Installa **Dual Power Flow Card** e ricarica il browser.
 
-- Option to switch between three card styles: `compact`, `lite` or `full`.
-- Wide view for 16:9 layout.
-- Animated power flow based on positive/negative/zero sensor values with configurable dynamic speed. (Supports inverted battery, AUX and grid power).
-- Dynamic battery image based on SOC.
-- Grid connected status.
-- Configurable battery size and shutdown SOC to calculate and display remaining battery runtime based on current battery usage and system time slot setting i.e. SOC, Grid Charge. Can be toggled off.
-- Daily Totals that can be toggled on or off.
-- Hide all solar data if not installed or specify number of mppts in use. Set custom MPPT labels.
-- "Use Timer" setting and "Energy Pattern" setting (Priority Load or Priority Battery) shown as dynamic icons, with the ability to hide if not required. If setup as switches can be toggled by clicking on the card.
-- Card can be scaled by setting the card_height and card_width attributes.
-- AUX and Non-essential can be hidden from the full card or assigned configurable labels.
-- Customisable - Change colours and images.
-- Most entities can be clicked to show more-info dialog.
-- Optional data points include self sufficiency and ratio percentages, battery temperature, AC and DC temperature.
-- Display additional non-essential, essential and AUX loads.
-- Display energy cost per kWh and solar sell status.
-- Select your inverter model for custom inverter status and battery status messages i.e. Sunsynk, Lux, Goodwe, Solis.
+## Esempio configurazione YAML
 
-## Screenshots
-
-_Compact Version_
-
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/b1e437a8-d1f7-4d6a-a549-1cc908950002)
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/49c499c5-9d2b-43e7-8f5d-5b9da5e07fb9)
-
-_Lite Version_
-
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/d25c621c-2607-445f-b3a3-865930387a05)
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/5a9078ee-7375-4f1c-affa-6fe291d62f8a)
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/73d6fae3-3e6b-4891-acc2-deb29156cd2d)
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/54ae290d-aa5c-428e-8a00-2a75e11c2de8)
-
-_Full Version_
-
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/fdcce257-e7b5-4874-926c-17e911e83eba)
-![image](https://github.com/slipx06/sunsynk-power-flow-card/assets/7227275/12af5b02-c456-4685-a50f-bd0044b9e9b0)
-
-_Wide Full Version (2 batteries)_
-
-![{4D3F02C5-3DC5-4995-AD99-7478E6DE5557}](https://github.com/user-attachments/assets/af169593-c73f-469e-bc8b-62fb72b8af43)
-
-_Wide Lite Version (2 batteries)_
-
-![{F448EFB0-5549-470B-BAE0-13F9DF2E3769}](https://github.com/user-attachments/assets/100c80d2-1d5f-46f4-ae83-f48c923cadf6)
-
-_Wide Compact Version (2 batteries)_
-
-![{B8CBC3C3-0E0A-4E37-B489-C41CB8EA4E7E}](https://github.com/user-attachments/assets/1cd5508d-33a0-4df9-9665-5a4d9e753178)
-
-## Installation
-
-The card can be installed via HACS (recommended) or manually.
-
-### Installation using HACS
-
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-blue.svg)](https://github.com/custom-components/hacs)
-
-1. Install HACS.
-2. Search & Install sunsynk-power-flow-card or click the button below.
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=slipx06&repository=sunsynk-power-flow-card&category=plugin)
-
-### Manual Installation
-
-1. Create a new directory under `www` and name it `sunsynk-power-flow-card` e.g `www/sunsynk-power-flow-card/`.
-2. Copy the `sunsynk-power-flow-card.js` into the directory.
-3. Add the resource to your Dashboard. You can append the filename with a `?ver=x` and increment x each time you download a new version to force a reload and avoid using a cached version. It is also a good idea to clear your browser cache.
-
-![image](https://user-images.githubusercontent.com/7227275/235441241-93ab0c7d-341d-428f-8ca8-60ec932dde2d.png)
+```yaml
+type: custom:dual-power-flow-card
+cardstyle: full
+large_font: true
+show_solar: true
+show_battery: true
+show_grid: true
+inverter:
+  model: solaredge
+  modern: true
+  colour: "#bb7cdc"
+  autarky: power
+inverter2:
+  enabled: true
+  name: EcoFlow DP3
+  colour: "#38bdf8"
+  max_power: 4000
+  ac_in_name: AC IN
+  ac_out_name: AC OUT
+  prese_contactor_name: Shelly 2PM
+  luci_contactor_name: AC Diretto
+solar:
+  show_daily: true
+  display_mode: 2
+  mppts: 3
+  efficiency: 2
+  max_power: 5400
+  pv1_name: 2.92 kWp
+  pv1_max_power: 3000
+  pv2_name: 1.25 kWp HV
+  pv2_max_power: 1250
+  pv3_name: 1.23 kWp LV
+  pv3_max_power: 1230
+battery:
+  energy: 4096
+  shutdown_soc: number.delta_pro_3_bt_backup_reserve
+  show_daily: true
+  show_remaining_energy: true
+  max_power: 4000
+  colour: "#3ad236"
+load:
+  show_daily: true
+  essential_name: Casa
+  additional_loads: 2
+  load1_name: Prese
+  load1_icon: mdi:power-socket-it
+  load2_name: Luci
+  load2_icon: mdi:home-lightbulb
+  show_aux: true
+  show_daily_aux: true
+  aux_name: Wallbox
+  aux_daily_name: WALLBOX OGGI
+  aux_type: mdi:ev-station
+  aux_colour: "#90ee68"
+  aux_off_colour: "#89917d"
+grid:
+  grid_name: Rete
+  show_daily_buy: true
+  show_daily_sell: true
+  max_power: 6100
+entities:
+  inverter_voltage_154: sensor.solaredge_ac_voltage_ab
+  grid_voltage: sensor.prism_tensione_attuale
+  load_frequency_192: sensor.solaredge_ac_frequency
+  inverter_current_164: sensor.solaredge_ac_current
+  inverter_power_175: sensor.solaredge_ac_power
+  inverter_status_59: sensor.solaredge_status
+  dc_transformer_temp_90: sensor.solaredge_temp_sink
+  pv1_power_186: sensor.solaredge_dc_power
+  pv1_voltage_109: sensor.solaredge_dc_voltage
+  pv1_current_110: sensor.solaredge_dc_current
+  pv2_power_187: sensor.ef_dp30043_hv_solar_power
+  pv3_power_188: sensor.ef_dp30043_lv_solar_power
+  ecoflow_ac_in_power: sensor.delta_pro_3_bt_ac_input_power
+  ecoflow_ac_charge_power: sensor.ecoflow_charge_power_hybrid
+  ecoflow_ac_out_power: sensor.delta_pro_3_bt_ac_hv_output_power
+  ecoflow_ac_out_switch: switch.delta_pro_3_bt_hv_ac
+  ecoflow_ac_plugged: binary_sensor.delta_pro_3_bt_spina
+  contactor_prese_switch: switch.shellyplus2pm_0cdc7efac290_switch_0
+  battery_power_190: sensor.deltapro3_battery_power
+  battery_soc_184: sensor.delta_pro_3_bt_main_battery_level
+  battery_temp_182: sensor.ef_dp30043_cell_temperature
+  day_battery_charge_70: sensor.energia_tot_battery_in_daily
+  day_battery_discharge_71: sensor.energia_tot_battery_out_daily
+  grid_power_169: sensor.prism_potenza_importata
+  grid_ct_power_172: sensor.prism_potenza_importata
+  grid_connected_status_194: input_boolean.grid_connected
+  day_grid_import_76: sensor.energia_tot_prelevata_daily
+  day_grid_export_77: sensor.energia_tot_immessa_daily
+  essential_power: sensor.casa_tot_power
+  essential_load1: sensor.prese_tot_power
+  essential_load2: sensor.luci_power
+  essential_load2_extra: sensor.luci_accese
+  day_load_energy_84: sensor.energia_tot_casa_daily
+  aux_power_166: sensor.prism_potenza
+  aux_load1: sensor.prism_potenza
+  aux_load1_extra: sensor.battery_current_charge
+  aux_connected_status: sensor.prism_plugged
+  day_aux_energy: sensor.energia_tot_wallbox_daily
+  day_pv_energy_108: sensor.ftv_tot_energy_daily
+  remaining_solar: sensor.previsione_fotovoltaico_rimanente_oggi
+  environment_temp: sensor.camera_camera_camera_giardino_temperature
+```

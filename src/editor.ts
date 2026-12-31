@@ -465,6 +465,10 @@ export class SunSynkCardEditor
 			c.inverter as Record<string, unknown>,
 			['colour'],
 		);
+		copy.inverter2 = this._convertSectionColours(
+			c.inverter2 as Record<string, unknown>,
+			['colour'],
+		);
 		copy.solar = this._convertSectionColours(
 			c.solar as Record<string, unknown>,
 			['colour'],
@@ -641,6 +645,26 @@ export class SunSynkCardEditor
 									{ name: 'navigate', selector: { text: {} } },
 									{ name: 'label_autarky', selector: { text: {} } },
 									{ name: 'label_ratio', selector: { text: {} } },
+								],
+							},
+						],
+					},
+					{
+						type: 'expandable',
+						title: this._title('inverter2'),
+						schema: [
+							{
+								name: 'inverter2',
+								type: 'grid',
+								schema: [
+									{ name: 'enabled', selector: { boolean: {} } },
+									{ name: 'name', selector: { text: {} } },
+									{ name: 'colour', selector: { color_rgb: {} } },
+									{ name: 'max_power', selector: { number: { min: 100 } } },
+									{ name: 'ac_in_name', selector: { text: {} } },
+									{ name: 'ac_out_name', selector: { text: {} } },
+									{ name: 'prese_contactor_name', selector: { text: {} } },
+									{ name: 'luci_contactor_name', selector: { text: {} } },
 								],
 							},
 						],
@@ -1697,6 +1721,40 @@ export class SunSynkCardEditor
 											{ name: 'prog6_time', selector: { entity: {} } },
 											{ name: 'prog6_capacity', selector: { entity: {} } },
 											{ name: 'prog6_charge', selector: { entity: {} } },
+											{
+												name: 'ecoflow_ac_in_power',
+												selector: {
+													entity: { device_class: SensorDeviceClass.POWER },
+												},
+											},
+											{
+												name: 'ecoflow_ac_charge_power',
+												selector: {
+													entity: { device_class: SensorDeviceClass.POWER },
+												},
+											},
+											{
+												name: 'ecoflow_ac_out_power',
+												selector: {
+													entity: { device_class: SensorDeviceClass.POWER },
+												},
+											},
+											{
+												name: 'ecoflow_ac_out_switch',
+												selector: { entity: {} },
+											},
+											{
+												name: 'ecoflow_ac_plugged',
+												selector: { entity: {} },
+											},
+											{
+												name: 'contactor_prese_switch',
+												selector: { entity: {} },
+											},
+											{
+												name: 'contactor_luci_switch',
+												selector: { entity: {} },
+											},
 										],
 									},
 								],

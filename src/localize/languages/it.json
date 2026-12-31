@@ -70,7 +70,13 @@
     "sustain": "Sustain",
     "externalcontrol": "External Control",
     "recharge": "Ricarica",
-    "scheduledrecharge": "Ricarica Programmata"
+    "scheduledrecharge": "Ricarica Programmata",
+    "bypass": "Bypass",
+    "bypass_charging": "Bypass + Carica",
+    "hybrid_discharge": "Ibrido (Byp+Batt)",
+    "ups_blackout": "UPS Blackout",
+    "solar_charge": "Carica FV",
+    "ac_charge": "Carica AC"
   },
   "errors": {
     "battery": {
@@ -227,8 +233,22 @@
       "gri": "Grid Entities",
       "sensor": "Optional Sensors",
       "bat1": "Battery 1",
-      "bat2": "Battery 2"
+      "bat2": "Battery 2",
+      "inverter2": "Inverter 2 (EcoFlow / Off-Grid) & Contattori"
     },
+    "enabled": "Abilita Layout Dual Inverter + Contattori",
+    "name": "Nome Inverter 2",
+    "ac_in_name": "Etichetta Ingresso AC",
+    "ac_out_name": "Etichetta Uscita AC",
+    "prese_contactor_name": "Etichetta Contattore Prese",
+    "luci_contactor_name": "Etichetta Contattore Luci",
+    "ecoflow_ac_in_power": "Potenza Totale Ingresso AC EcoFlow (Ricarica + Bypass)",
+    "ecoflow_ac_charge_power": "Potenza Ricarica AC Batteria EcoFlow",
+    "ecoflow_ac_out_power": "Potenza Uscita AC EcoFlow",
+    "ecoflow_ac_out_switch": "Switch Uscita AC EcoFlow (eccita anche Contattore Luci)",
+    "ecoflow_ac_plugged": "Sensore Presenza Rete 230V su Ingresso AC EcoFlow",
+    "contactor_prese_switch": "Switch Contattore Prese (Shelly 2PM)",
+    "contactor_luci_switch": "Switch Contattore Luci (opzionale, default Uscita AC EcoFlow)",
     "disable_animations": "Disable Flow Animations"
   }
 }

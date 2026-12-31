@@ -38,6 +38,7 @@ import merge from 'lodash.merge';
 import { Utils } from './helpers/utils';
 import { fullCard } from './cards/full-card';
 import { compactCard } from './cards/compact-card';
+import { dualCard } from './cards/dual-card';
 import { globalData } from './helpers/globals';
 import { InverterFactory } from './inverters/inverter-factory';
 import { BatteryIconManager } from './helpers/battery-icon-manager';
@@ -48,11 +49,11 @@ import {
 import { icons } from './helpers/icons';
 
 console.groupCollapsed(
-	`%c ⚡ SUNSYNK-POWER-FLOW-CARD %c ${localize('common.version')}: ${CARD_VERSION} `,
-	'color: orange; font-weight: bold; background: black',
+	`%c ⚡ DUAL-POWER-FLOW-CARD %c ${localize('common.version')}: ${CARD_VERSION} `,
+	'color: #38bdf8; font-weight: bold; background: black',
 	'color: white; font-weight: bold; background: dimgray',
 );
-console.log('Readme:', 'https://github.com/slipx06/sunsynk-power-flow-card');
+console.log('Readme:', 'https://github.com/virtualj/dual-power-flow-card');
 console.groupEnd();
 
 @customElement(MAIN_NAME)
@@ -83,6 +84,13 @@ export class SunsynkPowerFlowCard extends LitElement {
 	@query('#aux-flow') auxFlow?: SVGSVGElement;
 	@query('#ne-flow') neFlow?: SVGSVGElement;
 	@query('#ne1-flow') ne1Flow?: SVGSVGElement;
+	@query('#inv1-flow') inv1Flow?: SVGSVGElement;
+	@query('#efPv-flow') efPvFlow?: SVGSVGElement;
+	@query('#efAcIn-flow') efAcInFlow?: SVGSVGElement;
+	@query('#efAcOut-flow') efAcOutFlow?: SVGSVGElement;
+	@query('#enelCasa-flow') enelCasaFlow?: SVGSVGElement;
+	@query('#prese-flow') preseFlow?: SVGSVGElement;
+	@query('#luci-flow') luciFlow?: SVGSVGElement;
 
 	// Visibility/animation management
 	private _intersection?: IntersectionObserver;
@@ -275,6 +283,13 @@ export class SunsynkPowerFlowCard extends LitElement {
 			this.auxFlow,
 			this.neFlow,
 			this.ne1Flow,
+			this.inv1Flow,
+			this.efPvFlow,
+			this.efAcInFlow,
+			this.efAcOutFlow,
+			this.enelCasaFlow,
+			this.preseFlow,
+			this.luciFlow,
 		];
 		for (const f of flows) {
 			if (f) fn(f);
@@ -645,6 +660,33 @@ export class SunsynkPowerFlowCard extends LitElement {
 		const statePVTotal = this.getEntity('entities.pv_total');
 		const stateTotalPVGeneration = this.getEntity(
 			'entities.total_pv_generation',
+		);
+
+		// Dual Inverter (EcoFlow / Hybrid Off-Grid) & Contactors
+		const stateEcoflowAcInPower = this.getEntity(
+			'entities.ecoflow_ac_in_power',
+		);
+		const stateEcoflowAcChargePower = this.getEntity(
+			'entities.ecoflow_ac_charge_power',
+		);
+		const stateEcoflowAcOutPower = this.getEntity(
+			'entities.ecoflow_ac_out_power',
+		);
+		const stateEcoflowAcOutSwitch = this.getEntity(
+			'entities.ecoflow_ac_out_switch',
+			{ state: 'off' },
+		);
+		const stateEcoflowAcPlugged = this.getEntity(
+			'entities.ecoflow_ac_plugged',
+			{ state: 'on' },
+		);
+		const stateContactorPreseSwitch = this.getEntity(
+			'entities.contactor_prese_switch',
+			{ state: 'off' },
+		);
+		const stateContactorLuciSwitch = this.getEntity(
+			'entities.contactor_luci_switch',
+			{ state: '' },
 		);
 
 		//Set defaults
@@ -1780,9 +1822,95 @@ export class SunsynkPowerFlowCard extends LitElement {
 		//    Utils.toNum(`${auxPower > 0 ? auxPower : 0}`) +
 		//    Utils.toNum(`${(config.battery.invert_flow === true ? batteryPowerTotal > 0 : batteryPowerTotal < 0) ? Math.abs(batteryPowerTotal) : 0}`);
 
+		const dualMode = config.inverter2?.enabled !== false;
+		const ecoflowAcOutOn = ['on', '1', 'true'].includes(
+			(stateEcoflowAcOutSwitch.state || '').toLowerCase(),
+		);
+		const ecoflowAcPlugged = config.entities?.ecoflow_ac_plugged
+			? !['off', '0', 'false', 'unavailable', 'unknown'].includes(
+					(stateEcoflowAcPlugged.state || '').toLowerCase(),
+				)
+			: !validGridDisconnected.includes(gridStatus.toLowerCase());
+		const shellyPreseOn = ['on', '1', 'true'].includes(
+			(stateContactorPreseSwitch.state || '').toLowerCase(),
+		);
+		const contactorPreseOnEcoflow = ecoflowAcOutOn && shellyPreseOn;
+		const contactorLuciOnEcoflow = config.entities?.contactor_luci_switch
+			? ecoflowAcOutOn &&
+				['on', '1', 'true'].includes(
+					(stateContactorLuciSwitch.state || '').toLowerCase(),
+				)
+			: ecoflowAcOutOn;
+
+		const presePowerWatts = Math.max(0, stateEssentialLoad1.toPower(false));
+		const luciPowerWatts = Math.max(0, stateEssentialLoad2.toPower(false));
+		const enelCasaFeedPower =
+			(!contactorPreseOnEcoflow ? presePowerWatts : 0) +
+			(!contactorLuciOnEcoflow ? luciPowerWatts : 0);
+		const ecoflowOutFeedPower =
+			(contactorPreseOnEcoflow ? presePowerWatts : 0) +
+			(contactorLuciOnEcoflow ? luciPowerWatts : 0);
+
+		const ecoflowAcChargePower = config.entities?.ecoflow_ac_charge_power
+			? Math.max(0, stateEcoflowAcChargePower.toPower(false))
+			: Math.max(0, nonessentialPower);
+		const ecoflowAcInPower =
+			config.entities?.ecoflow_ac_in_power && stateEcoflowAcInPower.isValid()
+				? Math.max(0, stateEcoflowAcInPower.toPower(false), ecoflowAcChargePower)
+				: ecoflowAcChargePower;
+		const ecoflowBypassPower = ecoflowAcOutOn
+			? Math.max(0, ecoflowAcInPower - ecoflowAcChargePower)
+			: 0;
+		const isBypassActive = ecoflowAcOutOn && ecoflowBypassPower > 20;
+		const rawEcoflowAcOutSensor =
+			config.entities?.ecoflow_ac_out_power && stateEcoflowAcOutPower.isValid()
+				? Math.max(0, stateEcoflowAcOutPower.toPower(false))
+				: 0;
+		const ecoflowAcOutPower = !ecoflowAcOutOn
+			? 0
+			: rawEcoflowAcOutSensor > 5
+				? rawEcoflowAcOutSensor
+				: ecoflowOutFeedPower;
+		const ecoflowPvPower = pv2PowerWatts + pv3PowerWatts;
+
+		let ecoflowModeLabel = localize('common.standby');
+		let ecoflowModeColour = '#3b82f6';
+		if (!ecoflowAcOutOn) {
+			if (ecoflowAcChargePower > 20) {
+				ecoflowModeLabel = localize('common.ac_charge');
+				ecoflowModeColour = '#38bdf8';
+			} else if (ecoflowPvPower > 15 || batteryPower < -15) {
+				ecoflowModeLabel = localize('common.solar_charge');
+				ecoflowModeColour = '#22c55e';
+			}
+		} else {
+			if (
+				validGridDisconnected.includes(gridStatus.toLowerCase()) ||
+				!ecoflowAcPlugged
+			) {
+				ecoflowModeLabel = localize('common.ups_blackout');
+				ecoflowModeColour = '#ef4444';
+			} else if (
+				isBypassActive &&
+				(ecoflowAcChargePower > 25 || batteryPower < -25)
+			) {
+				ecoflowModeLabel = localize('common.bypass_charging');
+				ecoflowModeColour = '#f59e0b';
+			} else if (isBypassActive && batteryPower > 50) {
+				ecoflowModeLabel = localize('common.hybrid_discharge');
+				ecoflowModeColour = '#a855f7';
+			} else if (isBypassActive) {
+				ecoflowModeLabel = localize('common.bypass');
+				ecoflowModeColour = '#f59e0b';
+			} else {
+				ecoflowModeLabel = localize('common.offgrid');
+				ecoflowModeColour = '#22c55e';
+			}
+		}
+
 		const consumptionPower =
 			essentialPower +
-			Math.max(nonessentialPower, 0) +
+			(dualMode ? 0 : Math.max(nonessentialPower, 0)) +
 			(auxPower > 0 ? auxPower : 0) +
 			(config.battery.invert_flow === true
 				? batteryPowerTotal > 0
@@ -1949,6 +2077,69 @@ export class SunsynkPowerFlowCard extends LitElement {
 					minLineWidth,
 				);
 
+		const inv2MaxPower = Utils.toNum(config.inverter2?.max_power, 4000) || 4000;
+		const ecoflowAcInLineWidth = this.dynamicLineWidth(
+			ecoflowAcInPower,
+			inv2MaxPower,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const ecoflowAcOutLineWidth = this.dynamicLineWidth(
+			ecoflowAcOutPower,
+			inv2MaxPower,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const enelCasaLineWidth = this.dynamicLineWidth(
+			enelCasaFeedPower,
+			loadMaxPower.toNum() || 4500,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const preseLineWidth = this.dynamicLineWidth(
+			presePowerWatts,
+			loadMaxPower.toNum() || 3700,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const luciLineWidth = this.dynamicLineWidth(
+			luciPowerWatts,
+			loadMaxPower.toNum() || 1500,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const inv1LineWidth = this.dynamicLineWidth(
+			Math.abs(autoScaledInverterPower),
+			solarMaxPower.toNum() || 3000,
+			maxLineWidth,
+			minLineWidth,
+		);
+		const ecoflowPvLineWidth = this.dynamicLineWidth(
+			ecoflowPvPower,
+			2500,
+			maxLineWidth,
+			minLineWidth,
+		);
+
+		const inverter2Colour = this.colourConvert(
+			config.inverter2?.colour || '#38bdf8',
+		);
+		const inverter1Name =
+			config.inverter?.model === InverterModel.SolarEdge
+				? 'SolarEdge'
+				: config.inverter?.model || 'Inverter 1';
+		const inverter2Name = config.inverter2?.name || 'EcoFlow DP3';
+		const busVoltage =
+			inverterVoltage > 50
+				? inverterVoltage
+				: gridVoltage && gridVoltage > 50
+					? gridVoltage
+					: inverterVoltage;
+		const busVoltageEntity =
+			inverterVoltage > 50
+				? config.entities.inverter_voltage_154
+				: config.entities.grid_voltage || config.entities.inverter_voltage_154;
+
 		//Calculate power use animation speeds depending on Inverter size
 		if (config && config.solar && config.solar.animation_speed) {
 			const speed =
@@ -2053,6 +2244,42 @@ export class SunsynkPowerFlowCard extends LitElement {
 						(gridMaxPower.toNum() || Math.abs(nonessentialPower)));
 			this.changeAnimationSpeed(`ne`, speed);
 		}
+
+		// Dual-inverter individual flow animation speeds
+		const solAnim = config.solar?.animation_speed || 9;
+		const loadAnim = config.load?.animation_speed || 4;
+		const gridAnim = config.grid?.animation_speed || 8;
+		const calcSpeed = (animMax: number, pwr: number, cap: number) =>
+			animMax - (animMax - 1) * Math.min(Math.abs(pwr) / Math.max(cap, 1), 1);
+
+		this.changeAnimationSpeed(
+			'inv1',
+			calcSpeed(solAnim, autoScaledInverterPower, solarMaxPower.toNum() || 3000),
+		);
+		this.changeAnimationSpeed(
+			'efPv',
+			calcSpeed(solAnim, ecoflowPvPower, 2500),
+		);
+		this.changeAnimationSpeed(
+			'efAcIn',
+			calcSpeed(gridAnim, ecoflowAcInPower, inv2MaxPower),
+		);
+		this.changeAnimationSpeed(
+			'efAcOut',
+			calcSpeed(loadAnim, ecoflowAcOutPower, inv2MaxPower),
+		);
+		this.changeAnimationSpeed(
+			'enelCasa',
+			calcSpeed(loadAnim, enelCasaFeedPower, loadMaxPower.toNum() || 4500),
+		);
+		this.changeAnimationSpeed(
+			'prese',
+			calcSpeed(loadAnim, presePowerWatts, 3700),
+		);
+		this.changeAnimationSpeed(
+			'luci',
+			calcSpeed(loadAnim, luciPowerWatts, 1500),
+		);
 
 		//Calculate dynamic colour for load icon based on the contribution of the power source (battery, grid, solar) supplying the load
 
@@ -2764,6 +2991,35 @@ export class SunsynkPowerFlowCard extends LitElement {
 			customGridIconColour,
 			maximumSOC,
 			batteryCount,
+			dualMode,
+			inverter1Name,
+			inverter2Name,
+			inverter2Colour,
+			ecoflowAcInPower,
+			ecoflowAcChargePower,
+			ecoflowBypassPower,
+			ecoflowAcOutPower,
+			ecoflowPvPower,
+			ecoflowAcOutOn,
+			ecoflowAcPlugged,
+			contactorPreseOnEcoflow,
+			contactorLuciOnEcoflow,
+			ecoflowModeLabel,
+			ecoflowModeColour,
+			isBypassActive,
+			presePowerWatts,
+			luciPowerWatts,
+			enelCasaFeedPower,
+			ecoflowOutFeedPower,
+			ecoflowAcInLineWidth,
+			ecoflowAcOutLineWidth,
+			enelCasaLineWidth,
+			preseLineWidth,
+			luciLineWidth,
+			inv1LineWidth,
+			ecoflowPvLineWidth,
+			busVoltage,
+			busVoltageEntity,
 		};
 
 		let template: TemplateResult | null = null;
@@ -2803,7 +3059,10 @@ export class SunsynkPowerFlowCard extends LitElement {
 		const configWithResolvedLoad =
 			resolvedLoad !== config.load ? { ...config, load: resolvedLoad } : config;
 
-		if (this.isFullCard) {
+		if (dualMode) {
+			variantKey = this.isFullCard ? 'full' : 'compact';
+			template = dualCard(configWithResolvedLoad, inverterImg, data);
+		} else if (this.isFullCard) {
 			variantKey = 'full';
 			template = fullCard(configWithResolvedLoad, inverterImg, data);
 		} else if (this.isLiteCard || this.isCompactCard) {
@@ -3092,6 +3351,7 @@ export class SunsynkPowerFlowCard extends LitElement {
 
 		if (
 			config &&
+			config.inverter2?.enabled === false &&
 			config.entities &&
 			config.entities.nonessential_power === 'none' &&
 			!config.entities.grid_power_169
@@ -3158,10 +3418,13 @@ export class SunsynkPowerFlowCard extends LitElement {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+(window as any).customCards = (window as any).customCards || [];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 (window as any).customCards.push({
-	type: 'sunsynk-power-flow-card',
-	name: 'Sunsynk Power Flow Card',
+	type: 'dual-power-flow-card',
+	name: 'Dual Power Flow Card',
 	preview: true,
-	description: localize('common.description'),
+	description:
+		'Dual-Inverter Power Flow Card (On-Grid + Hybrid Off-Grid/Bypass + NC/NO Contactors)',
 	configurable: true,
 });

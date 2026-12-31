@@ -27,6 +27,17 @@ export default {
 		label_autarky: '',
 		label_ratio: '',
 	},
+	inverter2: {
+		enabled: true,
+		name: 'EcoFlow DP3',
+		colour: '#38bdf8',
+		max_power: 4000,
+		ac_in_name: 'AC IN',
+		ac_out_name: 'AC OUT',
+		prese_contactor_name: 'Shelly 2PM',
+		luci_contactor_name: 'AC Diretto',
+		navigate: '',
+	},
 	battery: {
 		count: 1,
 		energy: 0,

@@ -227,8 +227,22 @@
       "gri": "Grid Entities",
       "sensor": "Optional Sensors",
       "bat1": "Battery 1",
-      "bat2": "Battery 2"
+      "bat2": "Battery 2",
+      "inverter2": "Inverter 2 (Hybrid / Off-Grid) & Contactors"
     },
+    "enabled": "Enable Dual Inverter + Contactors Layout",
+    "name": "Inverter 2 Name",
+    "ac_in_name": "AC Input Label",
+    "ac_out_name": "AC Output Label",
+    "prese_contactor_name": "Sockets Contactor Label",
+    "luci_contactor_name": "Lights Contactor Label",
+    "ecoflow_ac_in_power": "Inverter 2 Total AC Input Power (Charge + Bypass)",
+    "ecoflow_ac_charge_power": "Inverter 2 AC Battery Charge Power",
+    "ecoflow_ac_out_power": "Inverter 2 AC Output Power",
+    "ecoflow_ac_out_switch": "Inverter 2 AC Output Switch (also drives Lights Contactor)",
+    "ecoflow_ac_plugged": "Inverter 2 AC Input Plugged / 230V Present Sensor",
+    "contactor_prese_switch": "Sockets Contactor Switch (Shelly 2PM)",
+    "contactor_luci_switch": "Lights Contactor Switch (optional, defaults to AC Output Switch)",
     "disable_animations": "Disable Flow Animations"
   }
 }

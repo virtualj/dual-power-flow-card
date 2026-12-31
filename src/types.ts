@@ -3,7 +3,7 @@ import { CustomEntity } from './inverters/dto/custom-entity';
 
 declare global {
 	interface HTMLElementTagNameMap {
-		'sunsynk-power-flow-card': LovelaceCard;
+		'dual-power-flow-card': LovelaceCard;
 	}
 }
 
@@ -79,6 +79,17 @@ export interface sunsynkPowerFlowCardConfig extends LovelaceCardConfig {
 		navigate: string;
 		label_autarky: string;
 		label_ratio: string;
+	};
+	inverter2?: {
+		enabled: boolean;
+		name: string;
+		colour: string;
+		max_power: number;
+		ac_in_name: string;
+		ac_out_name: string;
+		prese_contactor_name: string;
+		luci_contactor_name: string;
+		navigate: string;
 	};
 	battery: {
 		count: number;
@@ -372,6 +383,13 @@ export interface CardConfigEntities {
 	prog5_charge: string;
 	prog6_charge: string;
 	max_sell_power: string;
+	ecoflow_ac_in_power?: string;
+	ecoflow_ac_charge_power?: string;
+	ecoflow_ac_out_power?: string;
+	ecoflow_ac_out_switch?: string;
+	ecoflow_ac_plugged?: string;
+	contactor_prese_switch?: string;
+	contactor_luci_switch?: string;
 }
 
 export interface InverterSettings {
@@ -620,4 +638,33 @@ export interface DataDto {
 	customGridIconColour;
 	maximumSOC;
 	batteryCount;
+	dualMode?: boolean;
+	inverter1Name?: string;
+	inverter2Name?: string;
+	inverter2Colour?: string;
+	ecoflowAcInPower?: number;
+	ecoflowAcChargePower?: number;
+	ecoflowBypassPower?: number;
+	ecoflowAcOutPower?: number;
+	ecoflowPvPower?: number;
+	ecoflowAcOutOn?: boolean;
+	ecoflowAcPlugged?: boolean;
+	contactorPreseOnEcoflow?: boolean;
+	contactorLuciOnEcoflow?: boolean;
+	ecoflowModeLabel?: string;
+	ecoflowModeColour?: string;
+	isBypassActive?: boolean;
+	presePowerWatts?: number;
+	luciPowerWatts?: number;
+	enelCasaFeedPower?: number;
+	ecoflowOutFeedPower?: number;
+	ecoflowAcInLineWidth?: number;
+	ecoflowAcOutLineWidth?: number;
+	enelCasaLineWidth?: number;
+	preseLineWidth?: number;
+	luciLineWidth?: number;
+	inv1LineWidth?: number;
+	ecoflowPvLineWidth?: number;
+	busVoltage?: number;
+	busVoltageEntity?: string;
 }
