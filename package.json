@@ -1,6 +1,6 @@
 {
   "name": "dual-power-flow-card",
-  "version": "8.0.1",
+  "version": "8.0.2",
   "description": "Home Assistant Dual-Inverter Power Flow Card with Off-Grid, AC Bypass and NC/NO Contactors visualization.",
   "main": "dual-power-flow-card.js",
   "prettier": {

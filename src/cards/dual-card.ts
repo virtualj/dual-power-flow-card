@@ -39,30 +39,25 @@ const renderContactor = (
 	isBypass: boolean,
 	ncColor: string,
 	noColor: string,
-	captionPrefix: string,
 	popupEntity: string | undefined,
 ) => {
-	// Box: width=52, height=38; NC terminal at y+8, NO terminal at y+28, Common at y+18
+	// Box: width=46, height=34; upper (Rete) at y+9, lower (EcoFlow) at y+25, Common right at y+17
 	const activeColor = onEcoflow ? noColor : ncColor;
 	const ncY = y + 9;
-	const noY = y + 29;
-	const comY = y + 19;
-	const termLeftX = x + 11;
-	const comRightX = x + 43;
+	const noY = y + 25;
+	const comY = y + 17;
+	const termLeftX = x + 10;
+	const comRightX = x + 37;
 	const bladeTargetY = onEcoflow ? noY : ncY;
-	const stateSuffix = onEcoflow
-		? isBypass
-			? 'NO · BYPASS'
-			: 'NO · ECOFLOW'
-		: 'NC · RETE';
+	const stateLabel = onEcoflow ? (isBypass ? 'BYPASS' : 'ECOFLOW') : 'RETE';
 
 	const content = svg`
 		<g id="${id}" style="cursor: ${popupEntity ? 'pointer' : 'default'};">
 			<rect
 				x="${x}"
 				y="${y}"
-				width="52"
-				height="38"
+				width="46"
+				height="34"
 				rx="6"
 				ry="6"
 				fill="rgba(127, 127, 127, 0.08)"
@@ -73,11 +68,7 @@ const renderContactor = (
 			<!-- Internal terminal stubs -->
 			<line x1="${x}" y1="${ncY}" x2="${termLeftX}" y2="${ncY}" stroke="${ncColor}" stroke-width="1.5" />
 			<line x1="${x}" y1="${noY}" x2="${termLeftX}" y2="${noY}" stroke="${noColor}" stroke-width="1.5" />
-			<line x1="${comRightX}" y1="${comY}" x2="${x + 52}" y2="${comY}" stroke="${activeColor}" stroke-width="1.5" />
-
-			<!-- NC / NO labels -->
-			<text x="${x + 15}" y="${ncY - 4.5}" style="font-size: 6px; font-weight: 600;" class="left-align" fill="${onEcoflow ? '#888888' : ncColor}">NC</text>
-			<text x="${x + 15}" y="${noY + 6.5}" style="font-size: 6px; font-weight: 600;" class="left-align" fill="${onEcoflow ? noColor : '#888888'}">NO</text>
+			<line x1="${comRightX}" y1="${comY}" x2="${x + 46}" y2="${comY}" stroke="${activeColor}" stroke-width="1.5" />
 
 			<!-- Moving contactor blade -->
 			<line
@@ -95,9 +86,9 @@ const renderContactor = (
 			<circle cx="${termLeftX}" cy="${noY}" r="2.5" fill="${onEcoflow ? noColor : 'none'}" stroke="${noColor}" stroke-width="1.2" />
 			<circle cx="${comRightX}" cy="${comY}" r="2.5" fill="${activeColor}" />
 
-			<!-- Contactor caption -->
-			<text x="${x + 26}" y="${y + 46}" style="font-size: 7.5px; font-weight: 500;" fill="${activeColor}">
-				${captionPrefix ? `${captionPrefix}: ${stateSuffix}` : stateSuffix}
+			<!-- Contactor state caption only (BYPASS / RETE / ECOFLOW) -->
+			<text x="${x + 23}" y="${y + 43}" style="font-size: 7.5px; font-weight: 600;" fill="${activeColor}">
+				${stateLabel}
 			</text>
 		</g>
 	`;
@@ -382,12 +373,183 @@ export const dualCard = (
 						)}
 					</g>
 
-					<!-- WALLBOX (ON-GRID AUX, UPSTREAM OF CONTACTORS) -->
+					<!-- RETE ENEL (TOP-RIGHT, DIRECT FROM MAIN AC BUS) -->
+					<g id="DualGrid" display="${config.show_grid ? 'inline' : 'none'}">
+						${createTextWithPopup(
+							'dual_grid_sell_val',
+							286,
+							12,
+							showDailyGridSell && data.stateDayGridExport.isValid(),
+							'st10 left-align',
+							gridColour,
+							data.stateDayGridExport.toPowerString(true, decimalPlacesEnergy),
+							(e) => Utils.handlePopup(e, config.entities.day_grid_export_77),
+						)}
+						${renderText(
+							'dual_grid_sell_lbl',
+							286,
+							24,
+							showDailyGridSell,
+							'st3 left-align',
+							gridColour,
+							config.grid.label_daily_grid_sell ||
+								localize('common.daily_grid_sell'),
+						)}
+						${createTextWithPopup(
+							'dual_grid_buy_val',
+							286,
+							60,
+							showDailyGridBuy && data.stateDayGridImport.isValid(),
+							'st10 left-align',
+							gridColour,
+							data.stateDayGridImport.toPowerString(true, decimalPlacesEnergy),
+							(e) => Utils.handlePopup(e, config.entities.day_grid_import_76),
+						)}
+						${renderText(
+							'dual_grid_buy_lbl',
+							286,
+							72,
+							showDailyGridBuy,
+							'st3 left-align',
+							gridColour,
+							config.grid.label_daily_grid_buy ||
+								localize('common.daily_grid_buy'),
+						)}
+
+						<!-- Main AC Bus <-> Grid Power Box Animated Trunk -->
+						<svg id="grid-flow">
+							${renderPath(
+								'grid-main-line',
+								'M 270 84 L 270 50 Q 270 43 277 43 L 382 43',
+								true,
+								isGridDisconnected ? data.gridOffColour : gridColour,
+								data.gridLineWidth,
+							)}
+							${renderCircle(
+								'grid-import-dot',
+								dotRadius(data.gridLineWidth),
+								totalGridPower <= gridThreshold || isGridDisconnected
+									? 'transparent'
+									: gridColour,
+								durationCur['grid'] || 4,
+								'1;0',
+								'#grid-main-line',
+								config.grid.invert_flow === true,
+							)}
+							${renderCircle(
+								'grid-export-dot',
+								dotRadius(data.gridLineWidth),
+								totalGridPower >= -gridThreshold || isGridDisconnected
+									? 'transparent'
+									: gridColour,
+								durationCur['grid'] || 4,
+								'0;1',
+								'#grid-main-line',
+								config.grid.invert_flow === true,
+							)}
+						</svg>
+
+						<!-- Grid Power Box -->
+						<rect
+							x="382"
+							y="29"
+							width="66"
+							height="28"
+							rx="4.5"
+							ry="4.5"
+							fill="none"
+							stroke="${isGridDisconnected ? data.gridOffColour : gridColour}"
+							pointer-events="all"
+						/>
+						${createTextWithPopup(
+							'dual_grid_power',
+							415,
+							43,
+							true,
+							powerFontClass,
+							isGridDisconnected ? data.gridOffColour : gridColour,
+							formatPower(
+								totalGridPower,
+								gridAuto,
+								decimalPlaces,
+								config.grid?.show_absolute,
+							),
+							(e) => Utils.handlePopup(e, config.entities.grid_ct_power_172),
+						)}
+
+						<svg id="grid1-flow">
+							${renderPath(
+								'grid-pylon-line',
+								'M 448 43 L 462 43',
+								true,
+								isGridDisconnected ? data.gridOffColour : gridColour,
+								data.gridLineWidth,
+							)}
+							${renderCircle(
+								'grid1-imp-dot',
+								dotRadius(data.gridLineWidth),
+								totalGridPower <= gridThreshold || isGridDisconnected
+									? 'transparent'
+									: gridColour,
+								(durationCur['grid'] || 4) / 1.5,
+								'1;0',
+								'#grid-pylon-line',
+								config.grid.invert_flow === true,
+							)}
+							${renderCircle(
+								'grid1-exp-dot',
+								dotRadius(data.gridLineWidth),
+								totalGridPower >= -gridThreshold || isGridDisconnected
+									? 'transparent'
+									: gridColour,
+								(durationCur['grid'] || 4) / 1.5,
+								'0;1',
+								'#grid-pylon-line',
+								config.grid.invert_flow === true,
+							)}
+						</svg>
+
+						<!-- Grid Pylon Icon -->
+						<a
+							href="#"
+							@click=${(e: Event) =>
+								Utils.handlePopup(e, config.entities.grid_connected_status_194)}
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								x="462"
+								y="14"
+								width="48"
+								height="48"
+								viewBox="0 0 24 24"
+							>
+								<path
+									fill="${isGridDisconnected ? data.gridOffColour : gridColour}"
+									d="${isGridDisconnected
+										? icons.gridOff
+										: totalGridPower < -gridThreshold
+											? icons.gridExport
+											: icons.gridOn}"
+								/>
+							</svg>
+						</a>
+						${renderText(
+							'dual_grid_name',
+							486,
+							68,
+							true,
+							'st3 st8',
+							isGridDisconnected ? data.gridOffColour : gridColour,
+							config.grid.grid_name || localize('common.grid_name'),
+						)}
+					</g>
+
+					<!-- WALLBOX (MIDDLE-RIGHT, DIRECT FROM MAIN AC BUS) -->
 					<g id="DualWallbox" display="${showAux ? 'inline' : 'none'}">
 						${createTextWithPopup(
 							'dual_aux_daily_val',
-							286,
-							15,
+							348,
+							92,
 							showDailyAux && data.stateDayAuxEnergy.isValid(),
 							'st10 left-align',
 							auxDynamicColour,
@@ -396,16 +558,16 @@ export const dualCard = (
 						)}
 						${renderText(
 							'dual_aux_daily_lbl',
-							286,
-							27,
+							348,
+							104,
 							showDailyAux,
 							'st3 left-align',
 							auxDynamicColour,
 							config.load.aux_daily_name || localize('common.daily_aux'),
 						)}
 						<rect
-							x="286"
-							y="34"
+							x="348"
+							y="111"
 							width="68"
 							height="27"
 							rx="4.5"
@@ -416,8 +578,8 @@ export const dualCard = (
 						/>
 						${createTextWithPopup(
 							'dual_aux_power',
-							320,
-							48,
+							382,
+							124.5,
 							true,
 							powerFontClass,
 							auxDynamicColour,
@@ -427,7 +589,7 @@ export const dualCard = (
 						<svg id="aux1-flow">
 							${renderPath(
 								'aux-bus-line',
-								'M 270 84 L 270 55 Q 270 47.5 277.5 47.5 L 286 47.5',
+								'M 304 124.5 L 348 124.5',
 								showAux,
 								auxDynamicColour,
 								data.auxLineWidth,
@@ -444,7 +606,7 @@ export const dualCard = (
 						<svg id="aux-flow">
 							${renderPath(
 								'aux-icon-line',
-								'M 354 47.5 L 452 47.5',
+								'M 416 124.5 L 458 124.5',
 								showAux,
 								auxDynamicColour,
 								data.auxLineWidth,
@@ -460,8 +622,8 @@ export const dualCard = (
 						</svg>
 						${createTextWithPopup(
 							'dual_aux_extra',
-							480,
-							13,
+							486,
+							92,
 							Boolean(
 								config.entities?.aux_load1_extra &&
 									data.stateAuxLoad1Extra.isValid(),
@@ -477,16 +639,16 @@ export const dualCard = (
 								? config.load.aux_type
 								: 'mdi:ev-station',
 							'dual-aux-icon',
-							457,
-							20,
+							463,
+							98,
 							48,
 							48,
 							showAux,
 						)}
 						${renderText(
 							'dual_aux_name',
-							480,
-							74,
+							486,
+							151,
 							showAux,
 							'st3 st8',
 							data.auxStatus === 'on' || data.auxStatus === '1'
@@ -912,7 +1074,7 @@ export const dualCard = (
 						<svg id="efAcIn-flow">
 							${renderPath(
 								'ef-acin-bus-line',
-								'M 254 142 L 254 172 Q 254 180 246 180 L 222 180',
+								'M 252 142 L 252 182 Q 252 190 244 190 L 222 190',
 								true,
 								acInCol,
 								data.ecoflowAcInLineWidth || minLineWidth,
@@ -927,7 +1089,7 @@ export const dualCard = (
 							)}
 							${renderPath(
 								'ef-acin-dev-line',
-								'M 156 180 L 136 180 Q 128 180 128 188 L 128 206',
+								'M 156 190 L 136 190 Q 128 190 128 198 L 128 212',
 								true,
 								acInCol,
 								data.ecoflowAcInLineWidth || minLineWidth,
@@ -953,13 +1115,13 @@ export const dualCard = (
 						>
 							<circle
 								cx="161"
-								cy="158"
+								cy="168"
 								r="3"
 								fill="${ecoflowAcPlugged ? '#22c55e' : '#ef4444'}"
 							/>
 							<text
 								x="167"
-								y="159"
+								y="169"
 								style="font-size: 7.5px; font-weight: 600;"
 								class="left-align"
 								fill="${ecoflowAcPlugged ? acInCol : '#ef4444'}"
@@ -971,7 +1133,7 @@ export const dualCard = (
 						<!-- AC IN Power Box -->
 						<rect
 							x="156"
-							y="166"
+							y="176"
 							width="66"
 							height="28"
 							rx="4.5"
@@ -984,7 +1146,7 @@ export const dualCard = (
 						${createTextWithPopup(
 							'dual_ef_acin_power',
 							189,
-							180,
+							190,
 							true,
 							powerFontClass,
 							acInCol,
@@ -993,8 +1155,8 @@ export const dualCard = (
 						)}
 						${renderText(
 							'dual_ef_acin_split',
-							195,
-							205.5,
+							192,
+							214,
 							Boolean(acInSplitText),
 							'dual-micro',
 							isBypass ? '#f59e0b' : acInCol,
@@ -1005,7 +1167,7 @@ export const dualCard = (
 						<g id="EcoFlowUnit">
 							<rect
 								x="108"
-								y="206"
+								y="212"
 								width="40"
 								height="56"
 								rx="7"
@@ -1018,7 +1180,7 @@ export const dualCard = (
 							<!-- EcoFlow LCD screen bar -->
 							<rect
 								x="114"
-								y="213"
+								y="219"
 								width="28"
 								height="9"
 								rx="2"
@@ -1027,19 +1189,19 @@ export const dualCard = (
 								fill-opacity="0.85"
 							/>
 							<!-- EcoFlow wheel/base accents -->
-							<rect x="112" y="254" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
-							<rect x="136" y="254" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
+							<rect x="112" y="260" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
+							<rect x="136" y="260" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
 							<!-- AC / DC symbol inside EcoFlow -->
 							<circle
 								cx="128"
-								cy="238"
+								cy="244"
 								r="9.5"
 								fill="none"
 								stroke="${isBypass ? '#f59e0b' : inv2Colour}"
 								stroke-width="1.4"
 							/>
 							<path
-								d="M 123 238 Q 125.5 234 128 238 T 133 238"
+								d="M 123 244 Q 125.5 240 128 244 T 133 244"
 								fill="none"
 								stroke="${isBypass ? '#f59e0b' : inv2Colour}"
 								stroke-width="1.5"
@@ -1048,7 +1210,7 @@ export const dualCard = (
 							<g display="${isBypass ? 'inline' : 'none'}">
 								<path
 									id="ef-internal-bypass"
-									d="M 128 206 Q 128 235 148 235"
+									d="M 128 212 Q 128 244 148 244"
 									fill="none"
 									stroke="#f59e0b"
 									stroke-width="2.2"
@@ -1068,9 +1230,9 @@ export const dualCard = (
 						<!-- EcoFlow AC OUT Box -->
 						<line
 							x1="148"
-							y1="235"
+							y1="244"
 							x2="162"
-							y2="235"
+							y2="244"
 							stroke="${efOutSourceCol}"
 							stroke-width="${data.ecoflowAcOutLineWidth || minLineWidth}"
 						/>
@@ -1080,7 +1242,7 @@ export const dualCard = (
 						>
 							<rect
 								x="162"
-								y="217"
+								y="226"
 								width="66"
 								height="35"
 								rx="5.5"
@@ -1091,7 +1253,7 @@ export const dualCard = (
 							/>
 							<text
 								x="195"
-								y="230"
+								y="239"
 								class="${powerFontClass}"
 								fill="${ecoflowAcOutOn ? efOutSourceCol : idleGrey}"
 							>
@@ -1099,7 +1261,7 @@ export const dualCard = (
 							</text>
 							<text
 								x="195"
-								y="244"
+								y="253"
 								style="font-size: 7.2px; font-weight: 600;"
 								fill="${ecoflowAcOutOn ? efOutSourceCol : idleGrey}"
 							>
@@ -1110,7 +1272,7 @@ export const dualCard = (
 						<!-- EcoFlow Brand + Operating Mode Status -->
 						<circle
 							cx="164"
-							cy="264"
+							cy="272"
 							r="3.5"
 							fill="${data.ecoflowModeColour || '#3b82f6'}"
 						/>
@@ -1120,7 +1282,7 @@ export const dualCard = (
 						>
 							<text
 								x="171"
-								y="265"
+								y="273"
 								class="st3 st8 left-align"
 								fill="${inv2Colour}"
 							>
@@ -1175,18 +1337,11 @@ export const dualCard = (
 								localize('common.daily_discharge'),
 						)}
 
-						<!-- EcoFlow <-> Battery Animated Flow -->
+						<!-- EcoFlow <-> Battery Direct Animated Flow (no tap to power box) -->
 						<svg id="battery-flow">
 							${renderPath(
 								'bat-ef-line',
-								'M 122 262 L 122 352',
-								true,
-								batFlowCol,
-								data.batLineWidth,
-							)}
-							${renderPath(
-								'bat-box-tap',
-								'M 122 346 L 54 346 Q 46 346 46 354 L 46 364',
+								'M 122 268 L 122 352',
 								true,
 								batFlowCol,
 								data.batLineWidth,
@@ -1429,85 +1584,18 @@ export const dualCard = (
 					</g>
 
 					<!-- ========================================================= -->
-					<!-- 6. CASA SUMMARY + DUAL CONTACTORS (PRESE & LUCI)          -->
+					<!-- 6. DUAL CONTACTORS -> CASA TOTAL -> PRESE & LUCI          -->
 					<!-- ========================================================= -->
 					<g id="DualCasaAndContactors">
-						<!-- Casa Total Header -->
-						${createTextWithPopup(
-							'dual_casa_daily_val',
-							340,
-							82,
-							showDailyLoad && data.stateDayLoadEnergy.isValid(),
-							'st10 left-align',
-							loadColour,
-							data.stateDayLoadEnergy.toPowerString(true, decimalPlacesEnergy),
-							(e) => Utils.handlePopup(e, config.entities.day_load_energy_84),
-						)}
-						${renderText(
-							'dual_casa_daily_lbl',
-							340,
-							94,
-							showDailyLoad,
-							'st3 left-align',
-							loadColour,
-							config.load.label_daily_load || localize('common.daily_load'),
-						)}
-						<rect
-							x="340"
-							y="101"
-							width="70"
-							height="28"
-							rx="4.5"
-							ry="4.5"
-							fill="none"
-							stroke="${essentialPower > loadThreshold ? data.flowColour || loadColour : idleGrey}"
-							pointer-events="all"
-						/>
-						${createTextWithPopup(
-							'dual_casa_power',
-							375,
-							115,
-							true,
-							powerFontClass,
-							loadColour,
-							formatPower(essentialPower, loadAuto, decimalPlaces),
-							(e) => Utils.handlePopup(e, config.entities.essential_power),
-						)}
-						<line
-							x1="410"
-							y1="115"
-							x2="452"
-							y2="115"
-							stroke="${essentialPower > loadThreshold ? data.flowColour || loadColour : idleGrey}"
-							stroke-width="1.8"
-						/>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							x="456"
-							y="93"
-							width="38"
-							height="38"
-							viewBox="0 0 24 24"
-						>
-							<path fill="${data.flowColour || loadColour}" d="${data.essIcon}" />
-						</svg>
-						${renderText(
-							'dual_casa_name',
-							475,
-							138,
-							true,
-							'st3 st8',
-							loadColour,
-							config.load.essential_name || 'Casa',
-						)}
-
-						<!-- ENEL CASA FEEDER (Main Bus Right -> NC Terminals of Prese & Luci) -->
+						<!-- ENEL CASA FEEDER (Main Bus Bottom -> Upper terminals of Prese & Luci contactors) -->
 						<svg id="enelCasa-flow">
 							${renderPath(
 								'enel-nc-prese-path',
-								'M 304 113 L 315 113 L 315 167 L 338 167',
+								'M 284 142 L 284 217 L 304 217',
 								true,
-								!preseOnEf && preseWatts > loadThreshold ? busSupplyCol : enelCasaCol,
+								!preseOnEf && preseWatts > loadThreshold
+									? busSupplyCol
+									: enelCasaCol,
 								data.enelCasaLineWidth || minLineWidth,
 							)}
 							${renderCircle(
@@ -1522,9 +1610,11 @@ export const dualCard = (
 							)}
 							${renderPath(
 								'enel-nc-luci-path',
-								'M 304 113 L 315 113 L 315 231 L 338 231',
+								'M 284 142 L 284 242 A 5 5 0 0 1 284 252 L 284 285 L 304 285',
 								true,
-								!luciOnEf && luciWatts > loadThreshold ? busSupplyCol : idleGrey,
+								!luciOnEf && luciWatts > loadThreshold
+									? busSupplyCol
+									: idleGrey,
 								data.enelCasaLineWidth || minLineWidth,
 							)}
 							${renderCircle(
@@ -1539,11 +1629,11 @@ export const dualCard = (
 							)}
 						</svg>
 
-						<!-- ECOFLOW AC OUT FEEDER (EcoFlow AC OUT -> Bridge over Grid trunk -> NO Terminals of Prese & Luci) -->
+						<!-- ECOFLOW AC OUT FEEDER (EcoFlow AC OUT -> Lower terminals of Prese & Luci contactors) -->
 						<svg id="efAcOut-flow">
 							${renderPath(
 								'ef-no-prese-path',
-								'M 228 245 L 272 245 A 6 6 0 0 1 284 245 L 326 245 L 326 235.5 A 4.5 4.5 0 0 1 326 226.5 L 326 187 L 338 187',
+								'M 228 247 L 292 247 L 292 233 L 304 233',
 								true,
 								preseOnEf && preseWatts > loadThreshold
 									? efOutSourceCol
@@ -1564,7 +1654,7 @@ export const dualCard = (
 							)}
 							${renderPath(
 								'ef-no-luci-path',
-								'M 228 245 L 272 245 A 6 6 0 0 1 284 245 L 338 245',
+								'M 228 247 L 292 247 L 292 301 L 304 301',
 								true,
 								luciOnEf && luciWatts > loadThreshold
 									? efOutSourceCol
@@ -1585,24 +1675,35 @@ export const dualCard = (
 							)}
 						</svg>
 
-						<!-- CONTATTORE PRESE (Shelly 2PM, NC on Enel / NO on EcoFlow) -->
+						<!-- CONTATTORE PRESE (upper) -->
 						${renderContactor(
 							'contactor-prese',
-							338,
-							158,
+							304,
+							208,
 							preseOnEf,
 							isBypass,
 							busSupplyCol,
 							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
-							config.inverter2?.prese_contactor_name ?? 'Shelly 2PM',
 							preseSwitchEntity,
 						)}
 
-						<!-- PRESE LOAD BOX & ICON -->
+						<!-- CONTATTORE LUCI (lower) -->
+						${renderContactor(
+							'contactor-luci',
+							304,
+							276,
+							luciOnEf,
+							isBypass,
+							busSupplyCol,
+							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
+							luciSwitchEntity,
+						)}
+
+						<!-- Contactor outputs merging into Casa Total Box -->
 						<svg id="prese-flow">
 							${renderPath(
 								'prese-out-line',
-								'M 390 177 L 406 177',
+								'M 350 225 L 364 225 L 364 259 L 382 259',
 								true,
 								preseActiveCol,
 								data.preseLineWidth || minLineWidth,
@@ -1616,67 +1717,10 @@ export const dualCard = (
 								'#prese-out-line',
 							)}
 						</svg>
-						<rect
-							x="406"
-							y="162"
-							width="66"
-							height="30"
-							rx="4.5"
-							ry="4.5"
-							fill="none"
-							stroke="${preseActiveCol}"
-							pointer-events="all"
-						/>
-						${createTextWithPopup(
-							'dual_prese_power',
-							439,
-							177,
-							true,
-							powerFontClass,
-							preseActiveCol,
-							formatPower(preseWatts, loadAuto, decimalPlaces),
-							(e) => Utils.handlePopup(e, config.entities.essential_load1),
-						)}
-						${renderText(
-							'dual_prese_lbl',
-							439,
-							201,
-							true,
-							'st3 st8',
-							preseActiveCol,
-							config.load.load1_name || 'Prese',
-						)}
-						${renderIcon(
-							config.entities.essential_load1,
-							config.load.load1_icon && config.load.load1_icon !== 'default'
-								? config.load.load1_icon
-								: 'mdi:power-socket-it',
-							'dual-prese-icon',
-							477,
-							164,
-							28,
-							28,
-							true,
-						)}
-
-						<!-- CONTATTORE LUCI (Direct EcoFlow AC Excitation, NC on Enel / NO on EcoFlow) -->
-						${renderContactor(
-							'contactor-luci',
-							338,
-							220,
-							luciOnEf,
-							isBypass,
-							busSupplyCol,
-							efOutSourceCol === idleGrey ? inv2Colour : efOutSourceCol,
-							config.inverter2?.luci_contactor_name ?? 'AC Diretto',
-							luciSwitchEntity,
-						)}
-
-						<!-- LUCI LOAD BOX & ICON -->
 						<svg id="luci-flow">
 							${renderPath(
 								'luci-out-line',
-								'M 390 239 L 406 239',
+								'M 350 293 L 364 293 L 364 259 L 382 259',
 								true,
 								luciActiveCol,
 								data.luciLineWidth || minLineWidth,
@@ -1690,11 +1734,163 @@ export const dualCard = (
 								'#luci-out-line',
 							)}
 						</svg>
+
+						<!-- CASA TOTAL BOX & DAILY LOAD (ORIGINAL STYLE, BOTTOM-RIGHT) -->
+						${createTextWithPopup(
+							'dual_casa_daily_val',
+							382,
+							226,
+							showDailyLoad && data.stateDayLoadEnergy.isValid(),
+							'st10 left-align',
+							loadColour,
+							data.stateDayLoadEnergy.toPowerString(true, decimalPlacesEnergy),
+							(e) => Utils.handlePopup(e, config.entities.day_load_energy_84),
+						)}
+						${renderText(
+							'dual_casa_daily_lbl',
+							382,
+							238,
+							showDailyLoad,
+							'st3 left-align',
+							loadColour,
+							config.load.label_daily_load || localize('common.daily_load'),
+						)}
 						<rect
-							x="406"
-							y="224"
+							x="382"
+							y="245"
 							width="66"
-							height="30"
+							height="28"
+							rx="4.5"
+							ry="4.5"
+							fill="none"
+							stroke="${essentialPower > loadThreshold ? data.flowColour || loadColour : idleGrey}"
+							pointer-events="all"
+						/>
+						${createTextWithPopup(
+							'dual_casa_power',
+							415,
+							259,
+							true,
+							powerFontClass,
+							loadColour,
+							formatPower(essentialPower, loadAuto, decimalPlaces),
+							(e) => Utils.handlePopup(e, config.entities.essential_power),
+						)}
+						<line
+							x1="448"
+							y1="259"
+							x2="458"
+							y2="259"
+							stroke="${essentialPower > loadThreshold ? data.flowColour || loadColour : idleGrey}"
+							stroke-width="1.8"
+						/>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							x="458"
+							y="233"
+							width="52"
+							height="52"
+							viewBox="0 0 24 24"
+						>
+							<path
+								fill="${data.flowColour || loadColour}"
+								d="${data.essIcon}"
+							/>
+						</svg>
+						${renderText(
+							'dual_casa_name',
+							484,
+							291,
+							true,
+							'st3 st8',
+							loadColour,
+							config.load.essential_name || 'Casa',
+						)}
+
+						<!-- Split below Casa into Prese & Luci (matching original Sunsynk card) -->
+						<line
+							x1="446"
+							y1="299"
+							x2="446"
+							y2="313"
+							stroke="${loadColour}"
+							stroke-width="1.2"
+						/>
+						<line
+							x1="412"
+							y1="313"
+							x2="480"
+							y2="313"
+							stroke="${loadColour}"
+							stroke-width="1.2"
+						/>
+						<line
+							x1="412"
+							y1="313"
+							x2="412"
+							y2="321"
+							stroke="${preseActiveCol}"
+							stroke-width="1.2"
+						/>
+						<line
+							x1="480"
+							y1="313"
+							x2="480"
+							y2="321"
+							stroke="${luciActiveCol}"
+							stroke-width="1.2"
+						/>
+
+						<!-- PRESE BOX + ICON + LABEL -->
+						<rect
+							x="380"
+							y="321"
+							width="64"
+							height="27"
+							rx="4.5"
+							ry="4.5"
+							fill="none"
+							stroke="${preseActiveCol}"
+							pointer-events="all"
+						/>
+						${createTextWithPopup(
+							'dual_prese_power',
+							412,
+							334.5,
+							true,
+							powerFontClass,
+							preseActiveCol,
+							formatPower(preseWatts, loadAuto, decimalPlaces),
+							(e) => Utils.handlePopup(e, config.entities.essential_load1),
+						)}
+						${renderIcon(
+							config.entities.essential_load1,
+							config.load.load1_icon && config.load.load1_icon !== 'default'
+								? config.load.load1_icon
+								: 'mdi:power-socket-it',
+							'dual-prese-icon',
+							399,
+							353,
+							28,
+							28,
+							true,
+						)}
+						${renderText(
+							'dual_prese_lbl',
+							412,
+							388,
+							true,
+							'st3 st8',
+							preseActiveCol,
+							config.load.load1_name || 'Prese',
+						)}
+
+						<!-- LUCI BOX + ICON + LABEL -->
+						<rect
+							x="448"
+							y="321"
+							width="64"
+							height="27"
 							rx="4.5"
 							ry="4.5"
 							fill="none"
@@ -1703,22 +1899,13 @@ export const dualCard = (
 						/>
 						${createTextWithPopup(
 							'dual_luci_power',
-							439,
-							239,
+							480,
+							334.5,
 							true,
 							powerFontClass,
 							luciActiveCol,
 							formatPower(luciWatts, loadAuto, decimalPlaces),
 							(e) => Utils.handlePopup(e, config.entities.essential_load2),
-						)}
-						${renderText(
-							'dual_luci_lbl',
-							439,
-							263,
-							true,
-							'st3 st8',
-							luciActiveCol,
-							config.load.load2_name || 'Luci',
 						)}
 						${renderIcon(
 							config.entities.essential_load2,
@@ -1726,16 +1913,25 @@ export const dualCard = (
 								? config.load.load2_icon
 								: 'mdi:home-lightbulb',
 							'dual-luci-icon',
-							477,
-							226,
+							467,
+							353,
 							28,
 							28,
 							true,
 						)}
+						${renderText(
+							'dual_luci_lbl',
+							480,
+							388,
+							true,
+							'st3 st8',
+							luciActiveCol,
+							config.load.load2_name || 'Luci',
+						)}
 						${createTextWithPopup(
 							'dual_luci_extra',
-							491,
-							263,
+							480,
+							400,
 							Boolean(
 								config.entities?.essential_load2_extra &&
 									data.stateEssentialLoad2Extra.isValid(),
@@ -1745,179 +1941,6 @@ export const dualCard = (
 							`(${data.stateEssentialLoad2Extra.state})`,
 							(e) =>
 								Utils.handlePopup(e, config.entities.essential_load2_extra),
-						)}
-					</g>
-
-					<!-- ========================================================= -->
-					<!-- 7. RETE ENEL (BOTTOM-RIGHT, CONNECTED TO MAIN AC BUS)     -->
-					<!-- ========================================================= -->
-					<g id="DualGrid" display="${config.show_grid ? 'inline' : 'none'}">
-						${createTextWithPopup(
-							'dual_grid_sell_val',
-							292,
-							292,
-							showDailyGridSell && data.stateDayGridExport.isValid(),
-							'st10 left-align',
-							gridColour,
-							data.stateDayGridExport.toPowerString(true, decimalPlacesEnergy),
-							(e) => Utils.handlePopup(e, config.entities.day_grid_export_77),
-						)}
-						${renderText(
-							'dual_grid_sell_lbl',
-							292,
-							304,
-							showDailyGridSell,
-							'st3 left-align',
-							gridColour,
-							config.grid.label_daily_grid_sell ||
-								localize('common.daily_grid_sell'),
-						)}
-						${createTextWithPopup(
-							'dual_grid_buy_val',
-							292,
-							322,
-							showDailyGridBuy && data.stateDayGridImport.isValid(),
-							'st10 left-align',
-							gridColour,
-							data.stateDayGridImport.toPowerString(true, decimalPlacesEnergy),
-							(e) => Utils.handlePopup(e, config.entities.day_grid_import_76),
-						)}
-						${renderText(
-							'dual_grid_buy_lbl',
-							292,
-							334,
-							showDailyGridBuy,
-							'st3 left-align',
-							gridColour,
-							config.grid.label_daily_grid_buy ||
-								localize('common.daily_grid_buy'),
-						)}
-
-						<!-- Main AC Bus <-> Grid Power Box Animated Trunk -->
-						<svg id="grid-flow">
-							${renderPath(
-								'grid-main-line',
-								'M 278 142 L 278 339 Q 278 347 286 347 L 424 347',
-								true,
-								isGridDisconnected ? data.gridOffColour : gridColour,
-								data.gridLineWidth,
-							)}
-							${renderCircle(
-								'grid-import-dot',
-								dotRadius(data.gridLineWidth),
-								totalGridPower <= gridThreshold || isGridDisconnected
-									? 'transparent'
-									: gridColour,
-								durationCur['grid'] || 4,
-								'1;0',
-								'#grid-main-line',
-								config.grid.invert_flow === true,
-							)}
-							${renderCircle(
-								'grid-export-dot',
-								dotRadius(data.gridLineWidth),
-								totalGridPower >= -gridThreshold || isGridDisconnected
-									? 'transparent'
-									: gridColour,
-								durationCur['grid'] || 4,
-								'0;1',
-								'#grid-main-line',
-								config.grid.invert_flow === true,
-							)}
-						</svg>
-
-						<!-- Grid Power Box -->
-						<rect
-							x="424"
-							y="332"
-							width="72"
-							height="30"
-							rx="4.5"
-							ry="4.5"
-							fill="none"
-							stroke="${isGridDisconnected ? data.gridOffColour : gridColour}"
-							pointer-events="all"
-						/>
-						${createTextWithPopup(
-							'dual_grid_power',
-							460,
-							347,
-							true,
-							powerFontClass,
-							isGridDisconnected ? data.gridOffColour : gridColour,
-							formatPower(
-								totalGridPower,
-								gridAuto,
-								decimalPlaces,
-								config.grid?.show_absolute,
-							),
-							(e) => Utils.handlePopup(e, config.entities.grid_ct_power_172),
-						)}
-
-						<svg id="grid1-flow">
-							${renderPath(
-								'grid-pylon-line',
-								'M 460 362 L 460 374',
-								true,
-								isGridDisconnected ? data.gridOffColour : gridColour,
-								data.gridLineWidth,
-							)}
-							${renderCircle(
-								'grid1-imp-dot',
-								dotRadius(data.gridLineWidth),
-								totalGridPower <= gridThreshold || isGridDisconnected
-									? 'transparent'
-									: gridColour,
-								(durationCur['grid'] || 4) / 1.5,
-								'1;0',
-								'#grid-pylon-line',
-								config.grid.invert_flow === true,
-							)}
-							${renderCircle(
-								'grid1-exp-dot',
-								dotRadius(data.gridLineWidth),
-								totalGridPower >= -gridThreshold || isGridDisconnected
-									? 'transparent'
-									: gridColour,
-								(durationCur['grid'] || 4) / 1.5,
-								'0;1',
-								'#grid-pylon-line',
-								config.grid.invert_flow === true,
-							)}
-						</svg>
-
-						<!-- Grid Pylon Icon -->
-						<a
-							href="#"
-							@click=${(e: Event) =>
-								Utils.handlePopup(e, config.entities.grid_connected_status_194)}
-						>
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								x="432"
-								y="372"
-								width="56"
-								height="56"
-								viewBox="0 0 24 24"
-							>
-								<path
-									fill="${isGridDisconnected ? data.gridOffColour : gridColour}"
-									d="${isGridDisconnected
-										? icons.gridOff
-										: totalGridPower < -gridThreshold
-											? icons.gridExport
-											: icons.gridOn}"
-								/>
-							</svg>
-						</a>
-						${renderText(
-							'dual_grid_name',
-							460,
-							434,
-							true,
-							'st3 st8',
-							isGridDisconnected ? data.gridOffColour : gridColour,
-							config.grid.grid_name || localize('common.grid_name'),
 						)}
 					</g>
 				</svg>
