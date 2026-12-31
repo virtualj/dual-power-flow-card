@@ -1,0 +1,323 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ Dual Power Flow Card (custom:dual-power-flow-card) &mdash; sunsynk-power-flow-card  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Configuration" href="configuration.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Configuration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples/sunsynk.html">Sunsynk and Deye Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/ecoflow.html">Ecoflow Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/foxess.html">FoxESS Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/goodwe.html">Goodwe Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/huawei.html">Huawei Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/lux.html">Lux Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/powmr.html">PowMr Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/sigenergy.html">Sigenergy Sigenstor with Gateway</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/solax.html">SolaX Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/solis.html">Solis Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/victron.html">Victron Inverters</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contribute/bugs.html">Reporting Bugs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/devcontainer.html">VS Code - DevContainer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/devcycle.html">Development Cycle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/docs.html">Documentation</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">sunsynk-power-flow-card</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">⚡ Dual Power Flow Card (<code class="docutils literal notranslate"><span class="pre">custom:dual-power-flow-card</span></code>)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dual-power-flow-card-custom-dual-power-flow-card">
+<h1>⚡ Dual Power Flow Card (<code class="docutils literal notranslate"><span class="pre">custom:dual-power-flow-card</span></code>)<a class="headerlink" href="#dual-power-flow-card-custom-dual-power-flow-card" title="Link to this heading"></a></h1>
+<p>Fork personalizzato di <a class="reference external" href="https://github.com/slipx06/sunsynk-power-flow-card"><code class="docutils literal notranslate"><span class="pre">slipx06/sunsynk-power-flow-card</span></code></a> progettato per impianti domestici <strong>Dual-Inverter</strong> con <strong>accumulo ibrido Off-Grid / Bypass AC</strong> e <strong>commutazione tramite contattori NC/NO</strong>.</p>
+<section id="caratteristiche-principali">
+<h2>Caratteristiche principali<a class="headerlink" href="#caratteristiche-principali" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>2 Inverter separati e fedeli allo schema unifilare</strong>:</p>
+<ol class="arabic simple">
+<li><p><strong>Inverter 1 (On-Grid, es. SolarEdge)</strong> con la propria stringa FV (<code class="docutils literal notranslate"><span class="pre">pv1_power_186</span></code>), corrente, temperatura dissipatore e stato, attestato direttamente sul <strong>Bus AC Principale</strong> insieme a <strong>Rete Enel</strong> e <strong>Wallbox</strong>.</p></li>
+<li><p><strong>Inverter 2 (Ibrido / Off-Grid / UPS, es. EcoFlow Delta Pro 3)</strong> con i propri <strong>2 MPPT DC dedicati</strong> (<code class="docutils literal notranslate"><span class="pre">pv2_power_187</span></code> HV + <code class="docutils literal notranslate"><span class="pre">pv3_power_188</span></code> LV) e collegamento diretto alla <strong>Batteria</strong>.</p></li>
+</ol>
+</li>
+<li><p><strong>Gestione Ingresso AC (<code class="docutils literal notranslate"><span class="pre">AC</span> <span class="pre">IN</span></code>), Ricarica AC e Modalità Bypass (EPS)</strong>:</p>
+<ul>
+<li><p>Monitoraggio presenza rete <code class="docutils literal notranslate"><span class="pre">230V</span></code> sulla presa di ingresso AC (<code class="docutils literal notranslate"><span class="pre">ecoflow_ac_plugged</span></code>).</p></li>
+<li><p>Separazione automatica tra <strong>potenza di ricarica AC batteria</strong> (<code class="docutils literal notranslate"><span class="pre">ecoflow_ac_charge_power</span></code>) e <strong>potenza passante in Bypass</strong> (<code class="docutils literal notranslate"><span class="pre">max(0,</span> <span class="pre">ecoflow_ac_in_power</span> <span class="pre">-</span> <span class="pre">ecoflow_ac_charge_power)</span></code>), con ponte grafico animato interno all’unità EcoFlow quando il Bypass è attivo.</p></li>
+<li><p>Rilevamento automatico dello stato operativo: <code class="docutils literal notranslate"><span class="pre">Standby</span></code>, <code class="docutils literal notranslate"><span class="pre">Carica</span> <span class="pre">FV</span></code>, <code class="docutils literal notranslate"><span class="pre">Carica</span> <span class="pre">AC</span></code>, <code class="docutils literal notranslate"><span class="pre">Off-Grid</span></code>, <code class="docutils literal notranslate"><span class="pre">Bypass</span></code>, <code class="docutils literal notranslate"><span class="pre">Bypass</span> <span class="pre">+</span> <span class="pre">Carica</span></code>, <code class="docutils literal notranslate"><span class="pre">Ibrido</span> <span class="pre">(Byp+Batt)</span></code>, <code class="docutils literal notranslate"><span class="pre">UPS</span> <span class="pre">Blackout</span></code>.</p></li>
+<li><p>Calcolo corretto di <strong>Autosufficienza</strong> e <strong>Autoconsumo</strong> senza doppio conteggio della potenza di ricarica AC.</p></li>
+</ul>
+</li>
+<li><p><strong>2 Contattori NC/NO animati indipendenti</strong>:</p>
+<ul>
+<li><p><strong>Contattore Prese</strong> (normalmente chiuso <code class="docutils literal notranslate"><span class="pre">NC</span></code> su Rete Enel, commutato su <code class="docutils literal notranslate"><span class="pre">NO</span></code> EcoFlow tramite Shelly 2PM <code class="docutils literal notranslate"><span class="pre">contactor_prese_switch</span></code> quando <code class="docutils literal notranslate"><span class="pre">AC</span> <span class="pre">OUT</span></code> è attiva).</p></li>
+<li><p><strong>Contattore Luci</strong> (normalmente chiuso <code class="docutils literal notranslate"><span class="pre">NC</span></code> su Rete Enel, eccitato direttamente dall’uscita <code class="docutils literal notranslate"><span class="pre">AC</span> <span class="pre">OUT</span></code> EcoFlow <code class="docutils literal notranslate"><span class="pre">ecoflow_ac_out_switch</span></code>, o da uno switch dedicato <code class="docutils literal notranslate"><span class="pre">contactor_luci_switch</span></code>).</p></li>
+<li><p>Supporto completo anche agli stati misti (es. <strong>Luci sotto EcoFlow</strong> e <strong>Prese sotto Enel</strong>).</p></li>
+</ul>
+</li>
+<li><p><strong>Coesistenza con la card originale</strong>: registrata come <code class="docutils literal notranslate"><span class="pre">custom:dual-power-flow-card</span></code> (<code class="docutils literal notranslate"><span class="pre">dual-power-flow-card.js</span></code>), installabile via HACS in parallelo a <code class="docutils literal notranslate"><span class="pre">sunsynk-power-flow-card</span></code>.</p></li>
+</ul>
+</section>
+<section id="installazione-via-hacs">
+<h2>Installazione via HACS<a class="headerlink" href="#installazione-via-hacs" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Apri <strong>HACS → Frontend → Menu (⋮) → Repository personalizzati</strong>.</p></li>
+<li><p>Aggiungi <code class="docutils literal notranslate"><span class="pre">https://github.com/virtualj/dual-power-flow-card</span></code> con categoria <strong>Dashboard</strong> (<code class="docutils literal notranslate"><span class="pre">Plugin</span></code>).</p></li>
+<li><p>Installa <strong>Dual Power Flow Card</strong> e ricarica il browser.</p></li>
+</ol>
+</section>
+<section id="esempio-configurazione-yaml">
+<h2>Esempio configurazione YAML<a class="headerlink" href="#esempio-configurazione-yaml" title="Link to this heading"></a></h2>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom:dual-power-flow-card</span>
+<span class="nt">cardstyle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">full</span>
+<span class="nt">large_font</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">show_solar</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">show_battery</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">show_grid</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">inverter</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">solaredge</span>
+<span class="w">  </span><span class="nt">modern</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">colour</span><span class="p">:</span><span class="w"> </span><span class="s">"#bb7cdc"</span>
+<span class="w">  </span><span class="nt">autarky</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
+<span class="nt">inverter2</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EcoFlow DP3</span>
+<span class="w">  </span><span class="nt">colour</span><span class="p">:</span><span class="w"> </span><span class="s">"#38bdf8"</span>
+<span class="w">  </span><span class="nt">max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4000</span>
+<span class="w">  </span><span class="nt">ac_in_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AC IN</span>
+<span class="w">  </span><span class="nt">ac_out_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AC OUT</span>
+<span class="w">  </span><span class="nt">prese_contactor_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Shelly 2PM</span>
+<span class="w">  </span><span class="nt">luci_contactor_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AC Diretto</span>
+<span class="nt">solar</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">show_daily</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">display_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">mppts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">  </span><span class="nt">efficiency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5400</span>
+<span class="w">  </span><span class="nt">pv1_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.92 kWp</span>
+<span class="w">  </span><span class="nt">pv1_max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3000</span>
+<span class="w">  </span><span class="nt">pv2_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.25 kWp HV</span>
+<span class="w">  </span><span class="nt">pv2_max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1250</span>
+<span class="w">  </span><span class="nt">pv3_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.23 kWp LV</span>
+<span class="w">  </span><span class="nt">pv3_max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1230</span>
+<span class="nt">battery</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">energy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4096</span>
+<span class="w">  </span><span class="nt">shutdown_soc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">number.delta_pro_3_bt_backup_reserve</span>
+<span class="w">  </span><span class="nt">show_daily</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">show_remaining_energy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4000</span>
+<span class="w">  </span><span class="nt">colour</span><span class="p">:</span><span class="w"> </span><span class="s">"#3ad236"</span>
+<span class="nt">load</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">show_daily</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">essential_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Casa</span>
+<span class="w">  </span><span class="nt">additional_loads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">load1_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prese</span>
+<span class="w">  </span><span class="nt">load1_icon</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mdi:power-socket-it</span>
+<span class="w">  </span><span class="nt">load2_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Luci</span>
+<span class="w">  </span><span class="nt">load2_icon</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mdi:home-lightbulb</span>
+<span class="w">  </span><span class="nt">show_aux</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">show_daily_aux</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">aux_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Wallbox</span>
+<span class="w">  </span><span class="nt">aux_daily_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WALLBOX OGGI</span>
+<span class="w">  </span><span class="nt">aux_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mdi:ev-station</span>
+<span class="w">  </span><span class="nt">aux_colour</span><span class="p">:</span><span class="w"> </span><span class="s">"#90ee68"</span>
+<span class="w">  </span><span class="nt">aux_off_colour</span><span class="p">:</span><span class="w"> </span><span class="s">"#89917d"</span>
+<span class="nt">grid</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">grid_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rete</span>
+<span class="w">  </span><span class="nt">show_daily_buy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">show_daily_sell</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">max_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6100</span>
+<span class="nt">entities</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">inverter_voltage_154</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_ac_voltage_ab</span>
+<span class="w">  </span><span class="nt">grid_voltage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_tensione_attuale</span>
+<span class="w">  </span><span class="nt">load_frequency_192</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_ac_frequency</span>
+<span class="w">  </span><span class="nt">inverter_current_164</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_ac_current</span>
+<span class="w">  </span><span class="nt">inverter_power_175</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_ac_power</span>
+<span class="w">  </span><span class="nt">inverter_status_59</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_status</span>
+<span class="w">  </span><span class="nt">dc_transformer_temp_90</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_temp_sink</span>
+<span class="w">  </span><span class="nt">pv1_power_186</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_dc_power</span>
+<span class="w">  </span><span class="nt">pv1_voltage_109</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_dc_voltage</span>
+<span class="w">  </span><span class="nt">pv1_current_110</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.solaredge_dc_current</span>
+<span class="w">  </span><span class="nt">pv2_power_187</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.ef_dp30043_hv_solar_power</span>
+<span class="w">  </span><span class="nt">pv3_power_188</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.ef_dp30043_lv_solar_power</span>
+<span class="w">  </span><span class="nt">ecoflow_ac_in_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.delta_pro_3_bt_ac_input_power</span>
+<span class="w">  </span><span class="nt">ecoflow_ac_charge_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.ecoflow_charge_power_hybrid</span>
+<span class="w">  </span><span class="nt">ecoflow_ac_out_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.delta_pro_3_bt_ac_hv_output_power</span>
+<span class="w">  </span><span class="nt">ecoflow_ac_out_switch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">switch.delta_pro_3_bt_hv_ac</span>
+<span class="w">  </span><span class="nt">ecoflow_ac_plugged</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">binary_sensor.delta_pro_3_bt_spina</span>
+<span class="w">  </span><span class="nt">contactor_prese_switch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">switch.shellyplus2pm_0cdc7efac290_switch_0</span>
+<span class="w">  </span><span class="nt">battery_power_190</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.deltapro3_battery_power</span>
+<span class="w">  </span><span class="nt">battery_soc_184</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.delta_pro_3_bt_main_battery_level</span>
+<span class="w">  </span><span class="nt">battery_temp_182</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.ef_dp30043_cell_temperature</span>
+<span class="w">  </span><span class="nt">day_battery_charge_70</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_battery_in_daily</span>
+<span class="w">  </span><span class="nt">day_battery_discharge_71</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_battery_out_daily</span>
+<span class="w">  </span><span class="nt">grid_power_169</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_potenza_importata</span>
+<span class="w">  </span><span class="nt">grid_ct_power_172</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_potenza_importata</span>
+<span class="w">  </span><span class="nt">grid_connected_status_194</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input_boolean.grid_connected</span>
+<span class="w">  </span><span class="nt">day_grid_import_76</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_prelevata_daily</span>
+<span class="w">  </span><span class="nt">day_grid_export_77</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_immessa_daily</span>
+<span class="w">  </span><span class="nt">essential_power</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.casa_tot_power</span>
+<span class="w">  </span><span class="nt">essential_load1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prese_tot_power</span>
+<span class="w">  </span><span class="nt">essential_load2</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.luci_power</span>
+<span class="w">  </span><span class="nt">essential_load2_extra</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.luci_accese</span>
+<span class="w">  </span><span class="nt">day_load_energy_84</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_casa_daily</span>
+<span class="w">  </span><span class="nt">aux_power_166</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_potenza</span>
+<span class="w">  </span><span class="nt">aux_load1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_potenza</span>
+<span class="w">  </span><span class="nt">aux_load1_extra</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.battery_current_charge</span>
+<span class="w">  </span><span class="nt">aux_connected_status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.prism_plugged</span>
+<span class="w">  </span><span class="nt">day_aux_energy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.energia_tot_wallbox_daily</span>
+<span class="w">  </span><span class="nt">day_pv_energy_108</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.ftv_tot_energy_daily</span>
+<span class="w">  </span><span class="nt">remaining_solar</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.previsione_fotovoltaico_rimanente_oggi</span>
+<span class="w">  </span><span class="nt">environment_temp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor.camera_camera_camera_giardino_temperature</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="table-of-contents">
+<h1>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Configuration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples/sunsynk.html">Sunsynk and Deye Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/ecoflow.html">Ecoflow Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/foxess.html">FoxESS Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/goodwe.html">Goodwe Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/huawei.html">Huawei Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/lux.html">Lux Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/powmr.html">PowMr Inverters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/sigenergy.html">Sigenergy Sigenstor with Gateway</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/solax.html">SolaX Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/solis.html">Solis Inverter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/victron.html">Victron Inverters</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Contribute</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contribute/bugs.html">Reporting Bugs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/devcontainer.html">VS Code - DevContainer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/devcycle.html">Development Cycle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute/docs.html">Documentation</a></li>
+</ul>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="configuration.html" class="btn btn-neutral float-right" title="Configuration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, slipx06.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>  
+
+<style>
+	.wy-nav-content {
+		max-width: 1000px !important;
+	}
+
+	/* and fix wrap bug per https://rackerlabs.github.io/docs-rackspace/tools/rtd-tables.html */
+	.wy-table-responsive table td {
+		/* !important prevents the common CSS stylesheets from overriding
+        this as on RTD they are loaded after this stylesheet */
+		white-space: normal !important;
+	}
+
+	.wy-table-responsive {
+		overflow: visible !important;
+	}
+</style>
+
+
+
+</body>
+</html>
