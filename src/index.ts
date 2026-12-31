@@ -2077,7 +2077,8 @@ export class SunsynkPowerFlowCard extends LitElement {
 					minLineWidth,
 				);
 
-		const inv2MaxPower = Utils.toNum(config.inverter2?.max_power, 4000) || 4000;
+		const inv2MaxPower =
+			Utils.toNum(config.inverter2?.max_power ?? 4000, 0) || 4000;
 		const ecoflowAcInLineWidth = this.dynamicLineWidth(
 			ecoflowAcInPower,
 			inv2MaxPower,

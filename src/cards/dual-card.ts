@@ -135,9 +135,9 @@ export const dualCard = (
 
 	const rawSolarColour = Utils.toHexColor(config.solar?.colour || '#ffa500');
 	const idleGrey = '#7a7a7a';
-	const solarThreshold = Utils.toNum(config.solar?.off_threshold, 5);
-	const loadThreshold = Utils.toNum(config.load?.off_threshold, 2);
-	const gridThreshold = Utils.toNum(config.grid?.off_threshold, 5);
+	const solarThreshold = Utils.toNum(config.solar?.off_threshold ?? 5, 0);
+	const loadThreshold = Utils.toNum(config.load?.off_threshold ?? 2, 0);
+	const gridThreshold = Utils.toNum(config.grid?.off_threshold ?? 5, 0);
 
 	const pv1Active = data.pv1PowerWatts > solarThreshold;
 	const pv2Active = data.pv2PowerWatts > solarThreshold;
