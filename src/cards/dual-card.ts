@@ -1178,7 +1178,7 @@ export const dualCard = (
 							acInSplitText,
 						)}
 
-						<!-- EcoFlow Delta Pro 3 Unit Vector Icon (with internal Bypass bridge!) -->
+						<!-- EcoFlow Delta Pro 3 Unit Vector Icon (with internal animated flow curves!) -->
 						<g id="EcoFlowUnit">
 							<rect
 								x="108"
@@ -1206,38 +1206,116 @@ export const dualCard = (
 							<!-- EcoFlow wheel/base accents -->
 							<rect x="112" y="260" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
 							<rect x="136" y="260" width="8" height="4" rx="1.5" fill="${inv2Colour}" />
-							<!-- AC / DC symbol inside EcoFlow -->
-							<circle
-								cx="128"
-								cy="244"
-								r="9.5"
-								fill="none"
-								stroke="${isBypass ? '#f59e0b' : inv2Colour}"
-								stroke-width="1.4"
-							/>
-							<path
-								d="M 123 244 Q 125.5 240 128 244 T 133 244"
-								fill="none"
-								stroke="${isBypass ? '#f59e0b' : inv2Colour}"
-								stroke-width="1.5"
-							/>
-							<!-- Internal Glowing Bypass Arc (Top IN -> Right OUT) when Bypass is active -->
+							<!-- AC / DC symbol inside EcoFlow (dimmed slightly when internal flow curves are active) -->
+							<g opacity="${isBypass || (ecoflowAcCharge > 15 && batCharging) || (efPvActive && batCharging) || (efPvActive && ecoflowAcOutOn && !isBypass) || (batDischarging && ecoflowAcOutOn) ? '0.28' : '1'}">
+								<circle
+									cx="128"
+									cy="244"
+									r="9.5"
+									fill="none"
+									stroke="${isBypass ? '#f59e0b' : inv2Colour}"
+									stroke-width="1.4"
+								/>
+								<path
+									d="M 123 244 Q 125.5 240 128 244 T 133 244"
+									fill="none"
+									stroke="${isBypass ? '#f59e0b' : inv2Colour}"
+									stroke-width="1.5"
+								/>
+							</g>
+							<!-- Internal Flow 1: AC IN -> AC OUT (Bypass) -->
 							<g display="${isBypass ? 'inline' : 'none'}">
 								<path
 									id="ef-internal-bypass"
 									d="M 128 212 Q 128 244 148 244"
 									fill="none"
 									stroke="#f59e0b"
-									stroke-width="2.2"
+									stroke-width="2"
 									stroke-dasharray="3,2"
 								/>
 								${renderCircle(
 									'ef-bypass-dot',
-									3.2,
+									2.8,
 									'#f59e0b',
 									2.2,
 									'0;1',
 									'#ef-internal-bypass',
+								)}
+							</g>
+							<!-- Internal Flow 2: AC IN -> Battery (AC Charging) -->
+							<g display="${ecoflowAcCharge > 15 && batCharging ? 'inline' : 'none'}">
+								<path
+									id="ef-internal-ac-bat"
+									d="M 128 212 Q 134 240 122 268"
+									fill="none"
+									stroke="${acInCol}"
+									stroke-width="1.9"
+									stroke-dasharray="3,2"
+								/>
+								${renderCircle(
+									'ef-ac-bat-dot',
+									2.6,
+									acInCol,
+									2.2,
+									'0;1',
+									'#ef-internal-ac-bat',
+								)}
+							</g>
+							<!-- Internal Flow 3: PV -> Battery (Solar DC Charging) -->
+							<g display="${efPvActive && batCharging ? 'inline' : 'none'}">
+								<path
+									id="ef-internal-pv-bat"
+									d="M 108 234 Q 122 234 122 268"
+									fill="none"
+									stroke="${rawSolarColour}"
+									stroke-width="1.9"
+									stroke-dasharray="3,2"
+								/>
+								${renderCircle(
+									'ef-pv-bat-dot',
+									2.6,
+									rawSolarColour,
+									2.2,
+									'0;1',
+									'#ef-internal-pv-bat',
+								)}
+							</g>
+							<!-- Internal Flow 4: PV -> AC OUT (Solar DC direct to AC output) -->
+							<g display="${efPvActive && ecoflowAcOutOn && !isBypass ? 'inline' : 'none'}">
+								<path
+									id="ef-internal-pv-out"
+									d="M 108 234 Q 128 238 148 244"
+									fill="none"
+									stroke="${rawSolarColour}"
+									stroke-width="1.9"
+									stroke-dasharray="3,2"
+								/>
+								${renderCircle(
+									'ef-pv-out-dot',
+									2.6,
+									rawSolarColour,
+									2.2,
+									'0;1',
+									'#ef-internal-pv-out',
+								)}
+							</g>
+							<!-- Internal Flow 5: Battery -> AC OUT (Discharging to AC output) -->
+							<g display="${batDischarging && ecoflowAcOutOn ? 'inline' : 'none'}">
+								<path
+									id="ef-internal-bat-out"
+									d="M 122 268 Q 122 244 148 244"
+									fill="none"
+									stroke="${batteryColour}"
+									stroke-width="1.9"
+									stroke-dasharray="3,2"
+								/>
+								${renderCircle(
+									'ef-bat-out-dot',
+									2.6,
+									batteryColour,
+									2.2,
+									'0;1',
+									'#ef-internal-bat-out',
 								)}
 							</g>
 						</g>
